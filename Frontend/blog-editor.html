@@ -1,213 +1,171 @@
-<!DOCTYPE html>
+?<!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="js/auth-guard.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Write Blog | Acadly</title>
+  <title>Blog Editor — Orion</title>
+  <meta name="description" content="Write, preview, and publish blogs on Orion." />
+  <script>
+    try {
+      const s = localStorage.getItem('acadly-theme');
+      const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (d) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="CSS/acadly-theme.css" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --brand: #22d3ee;
-      --border: #334155;
+    .editor-layout { display: grid; grid-template-columns: 360px 1fr; gap: 24px; }
+    @media (max-width: 900px) { .editor-layout { grid-template-columns: 1fr; } }
+    .form-row { margin-bottom: 16px; }
+    .tab-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-pill {
+      padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(var(--border),1);
+      background: transparent; color: rgb(var(--muted)); font-size: 13px; font-weight: 600;
+      font-family: inherit; cursor: pointer; transition: all 180ms;
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: radial-gradient(circle at top, #1e293b, var(--bg));
-      color: var(--text);
-      min-height: 100vh;
+    .tab-pill.active { border-color: rgba(var(--ring),0.6); color: rgb(var(--ring)); background: rgba(var(--ring),0.08); }
+    .editor-box {
+      min-height: 280px; border: 1px solid rgba(var(--border),1); border-radius: 12px; padding: 14px;
+      background: rgba(var(--bg),0.5); color: rgb(var(--text)); font-size: 14px; font-family: 'Fira Code', monospace;
+      resize: vertical; width: 100%; outline: none; transition: border-color 200ms, box-shadow 200ms;
     }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 16px 48px;
+    .editor-box:focus { border-color: rgba(var(--ring),0.6); box-shadow: 0 0 0 3px rgba(var(--ring),0.1); }
+    .rich-box { font-family: inherit; }
+    .rich-box:empty::before { content: attr(data-placeholder); color: rgb(var(--muted)); }
+    .preview-box {
+      margin-top: 14px; border: 1px solid rgba(var(--border),1); border-radius: 12px;
+      padding: 16px; min-height: 100px; background: rgba(var(--panel),0.4); color: rgb(var(--text));
+      font-size: 14px; line-height: 1.7;
     }
-
-    h1 { margin: 0 0 10px; }
-
-    .links { display: flex; gap: 10px; margin-bottom: 16px; }
-
-    .btn {
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: none;
-      text-decoration: none;
-      font-weight: bold;
-      cursor: pointer;
-      background: #0284c7;
-      color: #fff;
+    .preview-box pre { background: rgba(var(--bg),0.7); border: 1px solid rgba(var(--border),1); border-radius: 8px; padding: 12px; overflow: auto; }
+    .metadata-preview {
+      white-space: pre-wrap; background: rgba(var(--bg),0.6); border: 1px solid rgba(var(--border),1);
+      border-radius: 10px; padding: 12px; color: rgb(var(--muted)); font-size: 12px; font-family: monospace; margin-top: 12px;
     }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 14px;
-    }
-
-    @media (max-width: 960px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: color-mix(in srgb, var(--card) 90%, black);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      margin: 9px 0 5px;
-      color: #cbd5e1;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0b1220;
-      color: var(--text);
-      padding: 10px;
-      font: inherit;
-    }
-
-    textarea { min-height: 280px; resize: vertical; }
-
-    .small { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .tab {
-      border: 1px solid var(--border);
-      background: #0b1220;
-      color: #dbeafe;
-      border-radius: 999px;
-      padding: 6px 12px;
-      cursor: pointer;
-    }
-
-    .tab.active { border-color: var(--brand); color: #fff; }
-
-    .editor {
-      min-height: 280px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      background: #0b1220;
-      color: var(--text);
-    }
-
-    #richEditor[contenteditable="true"]:empty:before {
-      content: attr(data-placeholder);
-      color: #64748b;
-    }
-
-    #preview {
-      margin-top: 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      min-height: 120px;
-      background: #020617;
-    }
-
-    #preview pre {
-      background: #0b1220;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: auto;
-      padding: 10px;
-    }
-
-    .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-    .tools button { background: #2563eb; }
-
-    #metadataPreview {
-      white-space: pre-wrap;
-      background: #020617;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      color: #cbd5e1;
-      margin-top: 10px;
-    }
+    .tool-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .panel-title { margin: 0 0 16px; font-size: 1.1rem; font-weight: 800; color: rgb(var(--text)); }
   </style>
 </head>
 <body>
-  <main class="container">
-    <h1>Write a Blog</h1>
-    <div class="links">
-      <a class="btn" href="/blogs.html">Open Blog Page</a>
-      <a class="btn" href="/Homepage.html">Home</a>
+
+  <nav class="acadly-nav">
+    <a href="Homepage.html" class="acadly-nav-logo">
+      <img src="js/public 2.0/LOGODark.PNG" alt="Orion" onerror="this.style.display='none'" />
+      <span class="logo-text">Orion</span>
+    </a>
+    <div class="acadly-nav-center">
+      <a href="Homepage.html" class="acadly-nav-link">← Home</a>
+      <a href="blogs.html" class="acadly-nav-link">📖 Blogs</a>
     </div>
+    <button id="themeToggle" class="acadly-theme-btn">
+      <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+    <button class="acadly-logout-btn" onclick="(function(){try{['acadly-access-token','acadly-refresh-token','acadly-user','acadly-authenticated','acadly-user-id'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}window.location.href='Login.html';})()">&#x2192; Logout</button>
+</nav>
 
-    <section class="layout">
-      <aside class="panel">
-        <h2 style="margin-top: 0;">Blog Metadata</h2>
-        <label for="title">Title</label>
-        <input id="title" placeholder="Blog title" />
+  <main class="acadly-page">
+    <header class="acadly-page-header" data-reveal>
+  <script src="js/auth-guard.js"></script>
+      <span class="acadly-eyebrow">Content Studio</span>
+      <h1 class="acadly-heading">Write a Blog</h1>
+      <p class="acadly-subheading">Craft your article with Markdown, Rich Text, or LaTeX and publish it to the Orion community.</p>
+    </header>
 
-        <label for="author">Author</label>
-        <input id="author" placeholder="Your name" />
+    <section class="editor-layout">
 
-        <label for="tags">Tags (comma separated)</label>
-        <input id="tags" placeholder="math, ai, tutorial" />
+      <!-- Metadata panel -->
+      <aside class="acadly-card" data-reveal>
+        <h2 class="panel-title">📋 Blog Metadata</h2>
 
-        <label for="slug">Slug / File Name</label>
-        <input id="slug" placeholder="example-my-first-blog" />
-
-        <label for="excerpt">Short Excerpt</label>
-        <textarea id="excerpt" style="min-height:90px" placeholder="One short summary line"></textarea>
-
-        <div class="tools">
-          <button id="generateBtn" class="btn" type="button">Generate Metadata + File</button>
-          <button id="downloadBtn" class="btn" type="button">Download Blog File</button>
+        <div class="form-row">
+          <label class="acadly-label" for="title">Title</label>
+          <input class="acadly-input" id="title" placeholder="Your blog title" />
         </div>
-        <div id="metadataPreview"></div>
-        <p class="small">Store output in <strong>Frontend/blogs/</strong> and append metadata entry into <strong>Frontend/blogs/metadata.json</strong>.</p>
+        <div class="form-row">
+          <label class="acadly-label" for="author">Author</label>
+          <input class="acadly-input" id="author" placeholder="Your name" />
+        </div>
+        <div class="form-row">
+          <label class="acadly-label" for="tags">Tags (comma separated)</label>
+          <input class="acadly-input" id="tags" placeholder="math, ai, tutorial" />
+        </div>
+        <div class="form-row">
+          <label class="acadly-label" for="slug">Slug / File Name</label>
+          <input class="acadly-input" id="slug" placeholder="my-first-blog" />
+        </div>
+        <div class="form-row">
+          <label class="acadly-label" for="excerpt">Short Excerpt</label>
+          <textarea class="acadly-input acadly-textarea" id="excerpt" style="min-height:80px" placeholder="One-line summary…"></textarea>
+        </div>
+
+        <div class="tool-bar">
+          <button id="generateBtn" class="acadly-btn acadly-btn-primary" type="button">⚡ Generate File</button>
+          <button id="downloadBtn" class="acadly-btn acadly-btn-outline" type="button">⬇ Download</button>
+        </div>
+        <div id="metadataPreview" class="metadata-preview"></div>
+        <p style="font-size:12px;color:rgb(var(--muted));margin-top:10px;">
+          Save output to <strong>Frontend/blogs/</strong> and add metadata to <strong>blogs/metadata.json</strong>.
+        </p>
       </aside>
 
-      <section class="panel">
-        <h2 style="margin-top: 0;">Editor</h2>
-        <div class="tabs">
-          <button class="tab active" data-mode="markdown" type="button">Markdown</button>
-          <button class="tab" data-mode="rich" type="button">Rich Text</button>
-          <button class="tab" data-mode="latex" type="button">LaTeX</button>
+      <!-- Editor panel -->
+      <section class="acadly-card" data-reveal>
+        <h2 class="panel-title">✏️ Editor</h2>
+
+        <div class="tab-bar">
+          <button class="tab-pill active" data-mode="markdown" type="button">Markdown</button>
+          <button class="tab-pill" data-mode="rich" type="button">Rich Text</button>
+          <button class="tab-pill" data-mode="latex" type="button">LaTeX</button>
         </div>
 
-        <textarea id="markdownEditor" class="editor" placeholder="# Start writing in Markdown"></textarea>
-        <div id="richEditor" class="editor" contenteditable="true" data-placeholder="Write rich text here" style="display:none;"></div>
-        <textarea id="latexEditor" class="editor" placeholder="Type LaTeX, example: \\int_0^1 x^2 dx" style="display:none;"></textarea>
+        <textarea id="markdownEditor" class="editor-box" placeholder="# Start writing in Markdown…"></textarea>
+        <div id="richEditor" class="editor-box rich-box" contenteditable="true" data-placeholder="Write rich text here…" style="display:none;"></div>
+        <textarea id="latexEditor" class="editor-box" placeholder="Type LaTeX: \int_0^1 x^2 dx" style="display:none;"></textarea>
 
-        <div class="tools">
-          <button id="previewBtn" class="btn" type="button">Preview</button>
-          <button id="boldBtn" class="btn" type="button">Bold</button>
-          <button id="italicBtn" class="btn" type="button">Italic</button>
-          <button id="h2Btn" class="btn" type="button">H2</button>
+        <div class="tool-bar">
+          <button id="previewBtn" class="acadly-btn acadly-btn-primary" type="button">👁 Preview</button>
+          <button id="boldBtn" class="acadly-btn acadly-btn-outline" type="button"><strong>B</strong></button>
+          <button id="italicBtn" class="acadly-btn acadly-btn-outline" type="button"><em>I</em></button>
+          <button id="h2Btn" class="acadly-btn acadly-btn-outline" type="button">H2</button>
         </div>
 
-        <div id="preview"></div>
+        <div id="preview" class="preview-box" style="display:none;"></div>
       </section>
+
     </section>
   </main>
+
+  <footer class="acadly-footer">
+    <p>© 2025 Orion · <a href="Homepage.html">Home</a> · <a href="blogs.html">Blogs</a></p>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    // Theme
+    const root = document.documentElement;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      root.classList.toggle('dark');
+      try { localStorage.setItem('acadly-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+      syncTheme();
+    });
+    function syncTheme() {
+      const dark = root.classList.contains('dark');
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+    }
+    syncTheme();
+
+    // Scroll reveal
+    document.querySelectorAll('[data-reveal]').forEach(el =>
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) el.classList.add('is-visible'); }, { threshold: 0.1 }).observe(el)
+    );
+  </script>
   <script src="/js/blog-editor.js"></script>
 </body>
 </html>
+
+

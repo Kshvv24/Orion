@@ -1,182 +1,200 @@
-<!doctype html>
+?<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Acadly — Upload PDF</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-  </head>
-  <body class="min-h-screen bg-slate-950 text-slate-100">
-    <main class="mx-auto max-w-3xl px-4 py-10">
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-xl">
-        <h1 class="text-2xl font-semibold text-cyan-300">Upload PDF to Acadly Library</h1>
-        <p class="mt-2 text-sm text-slate-300">
-          Choose a PDF from your local <code class="rounded bg-slate-800 px-1">pdfs/</code> folder.
-          The file binary + metadata are stored in MongoDB and shown on the library page.
-        </p>
+<head>
+  <script src="js/auth-guard.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload PDF — Orion</title>
+  <meta name="description" content="Upload study PDFs to the Orion resource library." />
+  <script>
+    try {
+      const s = localStorage.getItem('acadly-theme');
+      const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (d) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="CSS/acadly-theme.css" />
+  <style>
+    .upload-zone {
+      border: 2px dashed rgba(var(--ring), 0.4); border-radius: 16px; padding: 28px 20px;
+      text-align: center; background: rgba(var(--ring), 0.04); transition: border-color 200ms, background 200ms;
+    }
+    .upload-zone:hover { border-color: rgba(var(--ring), 0.75); background: rgba(var(--ring), 0.08); }
+    .upload-zone p { margin: 8px 0 0; font-size: 13px; color: rgb(var(--muted)); }
+    .import-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .form-row { margin-bottom: 18px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 520px) { .form-grid-2 { grid-template-columns: 1fr; } }
+    .section-title { font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: rgb(var(--muted)); margin-bottom: 14px; }
+    .divider-label { display: flex; align-items: center; gap: 10px; margin: 20px 0; color: rgb(var(--muted)); font-size: 13px; }
+    .divider-label::before, .divider-label::after { content: ''; flex: 1; height: 1px; background: rgba(var(--border),1); }
+  </style>
+</head>
+<body>
 
-        <form id="uploadForm" class="mt-6 space-y-4">
-          <div class="rounded-lg border border-slate-800 bg-slate-950 p-3">
-            <label class="mb-2 block text-sm font-medium">Import directly from server <code class="rounded bg-slate-800 px-1">pdfs/</code> folder</label>
-            <div class="flex flex-wrap gap-3">
-              <select id="serverPdfSelect" class="min-w-[220px] rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"></select>
-              <button id="importLocalBtn" type="button" class="rounded-lg border border-cyan-500 px-4 py-2 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/10">
-                Import selected PDF
-              </button>
-            </div>
-            <p class="mt-2 text-xs text-slate-400">Use this when your files already exist in the backend <code>pdfs/</code> directory.</p>
+  <nav class="acadly-nav">
+    <a href="Homepage.html" class="acadly-nav-logo">
+      <img src="js/public 2.0/LOGODark.PNG" alt="Orion" onerror="this.style.display='none'" />
+      <span class="logo-text">Orion</span>
+    </a>
+    <div class="acadly-nav-center">
+      <a href="Homepage.html" class="acadly-nav-link">← Home</a>
+      <a href="library.html" class="acadly-nav-link">📚 Library</a>
+    </div>
+    <button id="themeToggle" class="acadly-theme-btn">
+      <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+    <button class="acadly-logout-btn" onclick="(function(){try{['acadly-access-token','acadly-refresh-token','acadly-user','acadly-authenticated','acadly-user-id'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}window.location.href='Login.html';})()">&#x2192; Logout</button>
+</nav>
+
+  <main class="acadly-page-sm" style="padding-top:40px;">
+    <header class="acadly-page-header" data-reveal>
+  <script src="js/auth-guard.js"></script>
+      <span class="acadly-eyebrow">Resource Management</span>
+      <h1 class="acadly-heading">Upload PDF</h1>
+      <p class="acadly-subheading">Add study materials and notes to the Orion library for all students.</p>
+    </header>
+
+    <div class="acadly-card" data-reveal>
+      <form id="uploadForm">
+
+        <!-- Server import section -->
+        <div style="margin-bottom:20px;">
+          <p class="section-title">📂 Import from server folder</p>
+          <div class="import-row">
+            <select id="serverPdfSelect" class="acadly-input" style="flex:1;min-width:200px;"></select>
+            <button id="importLocalBtn" class="acadly-btn acadly-btn-outline" type="button">Import Selected</button>
           </div>
-
-          <div>
-            <label class="mb-1 block text-sm font-medium">PDF file</label>
-            <input
-              id="pdf"
-              name="pdf"
-              type="file"
-              accept="application/pdf,.pdf"
-              required
-              class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label class="mb-1 block text-sm font-medium">Title</label>
-              <input name="title" type="text" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium">Category</label>
-              <input name="category" type="text" value="General" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div>
-            <label class="mb-1 block text-sm font-medium">Tags (comma separated)</label>
-            <input name="tags" type="text" placeholder="python, notes, semester-1" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-          </div>
-
-          <div>
-            <label class="mb-1 block text-sm font-medium">Description</label>
-            <textarea name="description" rows="4" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"></textarea>
-          </div>
-
-          <div class="flex flex-wrap gap-3">
-            <button type="submit" class="rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-slate-950 hover:bg-cyan-400">
-              Upload PDF
-            </button>
-            <a href="/library" class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800">
-              Open Library
-            </a>
-          </div>
-        </form>
-
-        <div id="status" class="mt-4 rounded-lg border border-slate-800 bg-slate-950 p-3 text-sm text-slate-300">
-          Waiting for upload…
+          <p style="font-size:12px;color:rgb(var(--muted));margin-top:8px;">Use this when your files already exist in the backend <code>pdfs/</code> directory.</p>
         </div>
-      </div>
-    </main>
 
-    <script>
-      const form = document.getElementById("uploadForm");
-      const statusBox = document.getElementById("status");
-      const serverPdfSelect = document.getElementById("serverPdfSelect");
-      const importLocalBtn = document.getElementById("importLocalBtn");
+        <div class="divider-label">or upload a new file</div>
 
-      function setStatus(message, tone = "info") {
-        const tones = {
-          info: "border-slate-800 text-slate-300",
-          success: "border-emerald-700 text-emerald-300",
-          error: "border-red-700 text-red-300",
-        };
-        statusBox.className = `mt-4 rounded-lg bg-slate-950 p-3 text-sm ${tones[tone] || tones.info}`;
-        statusBox.textContent = message;
-      }
+        <!-- File upload -->
+        <div class="form-row">
+          <label class="acadly-label">PDF File *</label>
+          <div class="upload-zone">
+            <div style="font-size:2rem;">📄</div>
+            <input id="pdf" name="pdf" type="file" accept="application/pdf,.pdf" required style="margin-top:10px;" />
+            <p>Drag and drop or click to choose a PDF</p>
+          </div>
+        </div>
 
-      async function loadServerPdfs() {
-        try {
-          const response = await fetch("/api/pdfs/local-files");
-          const files = await response.json();
-          if (!response.ok) throw new Error(files.error || "Failed to read local files");
+        <!-- Metadata -->
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="acadly-label">Title</label>
+            <input class="acadly-input" name="title" type="text" placeholder="e.g. Data Structures Notes" />
+          </div>
+          <div class="form-row">
+            <label class="acadly-label">Category</label>
+            <input class="acadly-input" name="category" type="text" value="General" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="acadly-label">Tags (comma separated)</label>
+          <input class="acadly-input" name="tags" type="text" placeholder="python, notes, semester-1" />
+        </div>
+        <div class="form-row">
+          <label class="acadly-label">Description</label>
+          <textarea class="acadly-input acadly-textarea" name="description" rows="3"></textarea>
+        </div>
 
-          if (!Array.isArray(files) || !files.length) {
-            serverPdfSelect.innerHTML = "<option value=''>No PDFs found in server pdfs/ folder</option>";
-            importLocalBtn.disabled = true;
-            return;
-          }
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="submit" class="acadly-btn acadly-btn-primary">⬆ Upload PDF</button>
+          <a href="library.html" class="acadly-btn acadly-btn-outline">Open Library</a>
+        </div>
+      </form>
 
-          serverPdfSelect.innerHTML = files.map((name) => `<option value=\"${name}\">${name}</option>`).join("");
-          importLocalBtn.disabled = false;
-        } catch (error) {
-          serverPdfSelect.innerHTML = "<option value=''>Could not load server PDF list</option>";
+      <div id="status" class="acadly-status">Waiting for upload…</div>
+    </div>
+  </main>
+
+  <footer class="acadly-footer">
+    <p>© 2025 Orion · <a href="Homepage.html">Home</a> · <a href="library.html">Library</a></p>
+  </footer>
+
+  <script>
+    // Theme
+    const root = document.documentElement;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      root.classList.toggle('dark');
+      try { localStorage.setItem('acadly-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+      syncTheme();
+    });
+    function syncTheme() {
+      const dark = root.classList.contains('dark');
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+    }
+    syncTheme();
+
+    // Scroll reveal
+    document.querySelectorAll('[data-reveal]').forEach(el =>
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) el.classList.add('is-visible'); }, { threshold: 0.1 }).observe(el)
+    );
+
+    const form           = document.getElementById('uploadForm');
+    const statusBox      = document.getElementById('status');
+    const serverPdfSelect = document.getElementById('serverPdfSelect');
+    const importLocalBtn  = document.getElementById('importLocalBtn');
+
+    function setStatus(message, tone = 'info') {
+      statusBox.className = 'Orion-status' + (tone === 'success' ? ' success' : tone === 'error' ? ' error' : '');
+      statusBox.textContent = message;
+    }
+
+    async function loadServerPdfs() {
+      try {
+        const res   = await fetch('/api/pdfs/local-files');
+        const files = await res.json();
+        if (!res.ok) throw new Error(files.error || 'Failed to read local files');
+        if (!Array.isArray(files) || !files.length) {
+          serverPdfSelect.innerHTML = "<option value=''>No PDFs found in server pdfs/ folder</option>";
           importLocalBtn.disabled = true;
-          setStatus(`Could not load server folder PDFs: ${error.message}`, "error");
+          return;
         }
+        serverPdfSelect.innerHTML = files.map(n => `<option value="${n}">${n}</option>`).join('');
+        importLocalBtn.disabled = false;
+      } catch (error) {
+        serverPdfSelect.innerHTML = "<option value=''>Could not load server PDF list</option>";
+        importLocalBtn.disabled = true;
+        setStatus(`Could not load server folder PDFs: ${error.message}`, 'error');
       }
+    }
 
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const fileInput = document.getElementById('pdf');
+      if (!fileInput.files.length) { setStatus('Please choose a PDF file first.', 'error'); return; }
+      const formData = new FormData(form);
+      setStatus('Uploading PDF… please wait.');
+      try {
+        const res    = await fetch('/api/pdfs/upload', { method: 'POST', body: formData });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(result.detail || result.error || 'Upload failed');
+        setStatus(`Upload complete. Document ID: ${result.id}`, 'success');
+        form.reset();
+      } catch (error) { setStatus(`Upload failed: ${error.message}`, 'error'); }
+    });
 
-        const fileInput = document.getElementById("pdf");
-        if (!fileInput.files.length) {
-          setStatus("Please choose a PDF file first.", "error");
-          return;
-        }
+    importLocalBtn.addEventListener('click', async () => {
+      const fileName = serverPdfSelect.value;
+      if (!fileName) { setStatus('Select a PDF from server folder first.', 'error'); return; }
+      const fd = new FormData(form);
+      const payload = { fileName, title: fd.get('title') || '', category: fd.get('category') || 'General', tags: fd.get('tags') || '', description: fd.get('description') || '' };
+      setStatus(`Importing ${fileName}…`);
+      try {
+        const res    = await fetch('/api/pdfs/import-local', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(result.detail || result.error || 'Local import failed');
+        setStatus(`Import complete. Document ID: ${result.id}`, 'success');
+      } catch (error) { setStatus(`Local import failed: ${error.message}`, 'error'); }
+    });
 
-        const formData = new FormData(form);
-        setStatus("Uploading PDF… please wait.");
-
-        try {
-          const response = await fetch("/api/pdfs/upload", {
-            method: "POST",
-            body: formData,
-          });
-
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            throw new Error(result.detail || result.error || "Upload failed");
-          }
-
-          setStatus(`Upload complete. Document ID: ${result.id}`, "success");
-          form.reset();
-        } catch (error) {
-          setStatus(`Upload failed: ${error.message}`, "error");
-        }
-      });
-
-      importLocalBtn.addEventListener("click", async () => {
-        const fileName = serverPdfSelect.value;
-        if (!fileName) {
-          setStatus("Select a PDF from server folder first.", "error");
-          return;
-        }
-
-        const formData = new FormData(form);
-        const payload = {
-          fileName,
-          title: formData.get("title") || "",
-          category: formData.get("category") || "General",
-          tags: formData.get("tags") || "",
-          description: formData.get("description") || "",
-        };
-
-        setStatus(`Importing ${fileName} from server pdfs/ folder...`);
-        try {
-          const response = await fetch("/api/pdfs/import-local", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            throw new Error(result.detail || result.error || "Local import failed");
-          }
-          setStatus(`Import complete. Document ID: ${result.id}`, "success");
-        } catch (error) {
-          setStatus(`Local import failed: ${error.message}`, "error");
-        }
-      });
-
-      loadServerPdfs();
-    </script>
-  </body>
+    loadServerPdfs();
+  </script>
+</body>
 </html>
+
+

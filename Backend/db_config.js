@@ -10,9 +10,30 @@
 
 const mysql = require("mysql2/promise");
 const path  = require("path");
+const fs    = require("fs");
 
-// Load .env from the project root
-require("dotenv").config({ path: path.join(__dirname, "../.env") });
+// Read .env manually using fs to bypass dotenvx, which corrupts values containing # characters
+const envPath = path.join(__dirname, "../.env");
+try {
+  const envLines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
+  for (const line of envLines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eqIdx = trimmed.indexOf("=");
+    if (eqIdx < 0) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    let val = trimmed.slice(eqIdx + 1).trim();
+    // Strip surrounding quotes (single or double)
+    if ((val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    // Always overwrite — this ensures dotenvx injected values are corrected
+    process.env[key] = val;
+  }
+} catch (e) {
+  console.warn("⚠️  Could not read .env file:", e.message);
+}
 
 const pool = mysql.createPool({
   host              : process.env.DB_HOST     || "localhost",

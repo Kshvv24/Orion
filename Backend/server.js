@@ -1,5 +1,26 @@
-// Load environment variables from .env in the project root
-require("dotenv").config({ path: require("path").join(__dirname, "../.env") });
+// Load environment variables — using fs directly to bypass dotenvx
+// which corrupts values containing special characters like #
+(function loadEnv() {
+  const fs   = require("fs");
+  const path = require("path");
+  const envPath = path.join(__dirname, "../.env");
+  try {
+    const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
+    for (const line of lines) {
+      const t = line.trim();
+      if (!t || t.startsWith("#")) continue;
+      const idx = t.indexOf("=");
+      if (idx < 0) continue;
+      const key = t.slice(0, idx).trim();
+      let val   = t.slice(idx + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) ||
+          (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      process.env[key] = val;  // always overwrite so dotenvx can't corrupt it
+    }
+  } catch (e) { /* .env not found — continue with existing env vars */ }
+})();
 
 const express = require("express");
 const path = require("path");

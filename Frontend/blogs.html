@@ -1,217 +1,118 @@
-<!DOCTYPE html>
+?<!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="js/auth-guard.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Acadly Blogs</title>
+  <title>Blog — Orion</title>
+  <meta name="description" content="Read and explore student and educator blogs on Orion." />
+  <script>
+    try {
+      const s = localStorage.getItem('acadly-theme');
+      const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (d) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="CSS/acadly-theme.css" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --brand: #38bdf8;
-      --chip: #1f2937;
-      --border: #374151;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0, var(--bg) 45%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 28px 16px 60px;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    h1 { margin: 0; font-size: 2rem; }
-
-    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-    .btn {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      text-decoration: none;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .search-wrap {
-      margin: 18px 0;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    #search {
-      flex: 1;
-      min-width: 240px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0b1220;
-      color: var(--text);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: color-mix(in srgb, var(--card) 92%, black);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .card h3 { margin: 0; }
-
-    .meta {
-      color: var(--muted);
-      font-size: 0.86rem;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      background: var(--chip);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-    }
-
-    .excerpt {
-      color: #d1d5db;
-      line-height: 1.4;
-      min-height: 56px;
-    }
-
-    .read-btn {
-      margin-top: auto;
-      width: fit-content;
-      background: #0ea5e9;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      cursor: pointer;
-    }
-
-    .status { color: var(--muted); margin-top: 8px; }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      display: none;
-      place-items: center;
-      background: rgba(0, 0, 0, 0.7);
-      padding: 20px;
-      z-index: 50;
-    }
-
-    .modal.active { display: grid; }
-
-    .modal-body {
-      width: min(860px, 100%);
-      max-height: 90vh;
-      overflow: auto;
-      background: #030712;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      position: relative;
-    }
-
-    .close {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 9px;
-      cursor: pointer;
-    }
-
-    #blogContent {
-      margin-top: 12px;
-      line-height: 1.6;
-      color: #e2e8f0;
-    }
-
-    #blogContent pre {
-      background: #0b1220;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: auto;
-      padding: 10px;
-    }
-
-    #blogContent code { font-family: monospace; }
+    .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .blog-card { display: flex; flex-direction: column; gap: 12px; }
+    .blog-card h3 { margin: 0; font-size: 16px; font-weight: 700; color: rgb(var(--text)); line-height: 1.3; }
+    .blog-meta { font-size: 12px; color: rgb(var(--muted)); display: flex; gap: 10px; flex-wrap: wrap; }
+    .blog-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .blog-excerpt { font-size: 14px; color: rgb(var(--muted)); line-height: 1.5; flex: 1; }
+    .blog-read-btn { margin-top: auto; }
+    .search-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+    .search-bar input { flex: 1; min-width: 220px; }
+    #blogStatus { color: rgb(var(--muted)); font-size: 14px; }
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; place-items: center; padding: 20px; z-index: 500; backdrop-filter: blur(4px); }
+    .modal-overlay.active { display: grid; }
+    .modal-box { width: min(860px, 100%); max-height: 88vh; overflow: auto; background: rgb(var(--bg)); border: 1px solid rgba(var(--border),1); border-radius: 20px; padding: 28px; position: relative; box-shadow: 0 24px 80px rgba(0,0,0,0.4); }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: rgba(var(--border),0.5); border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 14px; font-weight: 700; color: rgb(var(--muted)); font-family: inherit; transition: background 180ms; }
+    .modal-close:hover { background: rgba(var(--danger),0.2); color: rgb(var(--danger)); }
+    #blogContent { line-height: 1.7; font-size: 15px; color: rgb(var(--text)); }
+    #blogContent pre { background: rgba(var(--panel),0.5); border: 1px solid rgba(var(--border),1); border-radius: 10px; overflow: auto; padding: 14px; }
+    #blogContent code { font-family: 'Fira Code', monospace; font-size: 13px; }
+    #blogContent h1, #blogContent h2, #blogContent h3 { color: rgb(var(--text)); }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header class="topbar">
-      <h1>Acadly Blog</h1>
-      <div class="top-actions">
-        <a class="btn" href="/Homepage.html">Home</a>
-        <a class="btn" href="/blog-editor.html">Write a Blog</a>
-      </div>
+
+  <nav class="acadly-nav">
+    <a href="Homepage.html" class="acadly-nav-logo">
+      <img src="js/public 2.0/LOGODark.PNG" alt="Orion" onerror="this.style.display='none'" />
+      <span class="logo-text">Orion</span>
+    </a>
+    <div class="acadly-nav-center">
+      <a href="Homepage.html" class="acadly-nav-link">← Home</a>
+      <a href="blog-editor.html" class="acadly-nav-link">✏️ Write</a>
+    </div>
+    <button id="themeToggle" class="acadly-theme-btn">
+      <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+    <button class="acadly-logout-btn" onclick="(function(){try{['acadly-access-token','acadly-refresh-token','acadly-user','acadly-authenticated','acadly-user-id'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}window.location.href='Login.html';})()">&#x2192; Logout</button>
+</nav>
+
+  <main class="acadly-page">
+    <header class="acadly-page-header" data-reveal>
+  <script src="js/auth-guard.js"></script>
+      <span class="acadly-eyebrow">Community</span>
+      <h1 class="acadly-heading">Orion Blog</h1>
+      <p class="acadly-subheading">Insights, tutorials, and stories from students and educators.</p>
     </header>
 
-    <div class="search-wrap">
-      <input id="search" placeholder="Search by title, author, tag, or excerpt..." />
+    <div class="search-bar" data-reveal>
+      <input id="search" class="acadly-input" placeholder="Search by title, author, tag, or excerpt…" style="max-width:480px;" />
+      <a href="blog-editor.html" class="acadly-btn acadly-btn-primary">✏️ Write a Blog</a>
     </div>
 
-    <section id="blogList" class="grid"></section>
-    <p id="status" class="status"></p>
+    <section id="blogList" class="blog-grid"></section>
+    <p id="blogStatus"></p>
   </main>
 
-  <section id="blogModal" class="modal" aria-hidden="true">
-    <div class="modal-body">
-      <button id="closeModal" class="close">Close</button>
-      <h2 id="blogTitle"></h2>
-      <div id="blogMeta" class="meta"></div>
+  <footer class="acadly-footer">
+    <p>© 2025 Orion · <a href="Homepage.html">Home</a> · <a href="blog-editor.html">Write a Blog</a></p>
+  </footer>
+
+  <!-- Blog Modal -->
+  <div id="blogModal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-box">
+      <button id="closeModal" class="modal-close">✕ Close</button>
+      <h2 id="blogTitle" style="margin:0 0 8px;font-size:1.4rem;font-weight:800;color:rgb(var(--text));"></h2>
+      <div id="blogMeta" class="blog-meta" style="margin-bottom:20px;"></div>
+      <hr class="acadly-divider" />
       <article id="blogContent"></article>
     </div>
-  </section>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    // Theme
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeToggle');
+    function syncTheme() {
+      const dark = root.classList.contains('dark');
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+    }
+    themeBtn.addEventListener('click', () => {
+      root.classList.toggle('dark');
+      try { localStorage.setItem('acadly-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+      syncTheme();
+    });
+    syncTheme();
+
+    // Scroll reveal
+    document.querySelectorAll('[data-reveal]').forEach(el =>
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) el.classList.add('is-visible'); }, { threshold: 0.1 }).observe(el)
+    );
+  </script>
   <script src="/js/blogs.js"></script>
 </body>
 </html>
+
+

@@ -1,10 +1,20 @@
-<!DOCTYPE html>
+?<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Practical Learning Labs</title>
-<style>
+  <script src="js/auth-guard.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practical Learning Labs — Orion</title>
+  <meta name="description" content="Hands-on command labs for Docker, Kubernetes, Terraform, ANSYS, and ROS2 — TryHackMe-style on Orion." />
+  <script>
+    try {
+      const s = localStorage.getItem('acadly-theme');
+      const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (d) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="CSS/acadly-theme.css" />
+  <style>
 :root{--bg:#030712;--card:#111827;--line:#1f2937;--text:#e5e7eb;--muted:#9ca3af;--accent:#4f46e5;--ok:#22c55e}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 10% 0%,#111827,var(--bg) 45%);color:var(--text)}
 .wrap{max-width:1160px;margin:0 auto;padding:24px 16px 48px}.hero{border:1px solid var(--line);border-radius:16px;padding:20px;background:linear-gradient(140deg,rgba(79,70,229,.25),rgba(17,24,39,.85));margin-bottom:16px}
@@ -15,6 +25,20 @@ input.command{width:100%;margin-top:8px;border:1px solid var(--line);background:
 </style>
 </head>
 <body>
+  <nav class="acadly-nav">
+    <a href="Homepage.html" class="acadly-nav-logo">
+      <img src="js/public 2.0/LOGODark.PNG" alt="Orion" onerror="this.style.display='none'" />
+      <span class="logo-text">Orion</span>
+    </a>
+    <div class="acadly-nav-center">
+      <a href="Homepage.html" class="acadly-nav-link">← Home</a>
+      <a href="practicelab.html" class="acadly-nav-link">PTL Machines</a>
+    </div>
+    <button id="themeToggle" class="acadly-theme-btn">
+      <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+    <button class="acadly-logout-btn" onclick="(function(){try{['acadly-access-token','acadly-refresh-token','acadly-user','acadly-authenticated','acadly-user-id'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}window.location.href='Login.html';})()">&#x2192; Logout</button>
+</nav>
 <main class="wrap">
   <section class="hero">
     <h1>Practical Learning Labs</h1>
@@ -422,3 +446,5 @@ window.submitFlag=submitFlag;
 </script>
 </body>
 </html>
+
+

@@ -1,196 +1,221 @@
-<!doctype html>
+?<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Acadly — Upload Video</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-  </head>
-  <body class="min-h-screen bg-slate-950 text-slate-100">
-    <main class="mx-auto max-w-4xl px-4 py-10">
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-xl">
-        <h1 class="text-2xl font-semibold text-cyan-300">Upload Video to Acadly</h1>
-        <p class="mt-2 text-sm text-slate-300">
-          Upload a video file and optional metadata. The original file is stored in GridFS and metadata is saved in MongoDB.
-        </p>
+<head>
+  <script src="js/auth-guard.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Video — Orion</title>
+  <meta name="description" content="Upload lecture videos to the Orion video library." />
+  <script>
+    try {
+      const s = localStorage.getItem('acadly-theme');
+      const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (d) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="CSS/acadly-theme.css" />
+  <style>
+    .upload-zone { border: 2px dashed rgba(var(--ring), 0.4); border-radius: 16px; padding: 28px 20px; text-align: center; background: rgba(var(--ring), 0.04); transition: all 200ms; }
+    .upload-zone:hover { border-color: rgba(var(--ring), 0.75); background: rgba(var(--ring), 0.08); }
+    .upload-zone p { margin: 8px 0 0; font-size: 13px; color: rgb(var(--muted)); }
+    .form-row { margin-bottom: 16px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } }
+    .recent-item { padding: 12px 16px; border-radius: 12px; background: rgba(var(--panel),0.5); border: 1px solid rgba(var(--border),1); }
+    .recent-item p { margin: 0; }
+    .recent-item .title { font-weight: 600; font-size: 14px; color: rgb(var(--text)); }
+    .recent-item .meta { font-size: 12px; color: rgb(var(--muted)); margin-top: 2px; }
+    .recent-item .vid-id { font-size: 11px; color: rgb(var(--ring)); margin-top: 3px; font-family: monospace; }
+    #recentList { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .panel-title { margin: 0 0 16px; font-size: 1rem; font-weight: 800; color: rgb(var(--text)); }
+    .check-row { display: flex; align-items: center; gap: 10px; }
+    .check-row input[type=checkbox] { width: 16px; height: 16px; accent-color: rgb(var(--ring)); cursor: pointer; }
+    .check-row label { font-size: 14px; color: rgb(var(--muted)); cursor: pointer; }
+  </style>
+</head>
+<body>
 
-        <form id="videoUploadForm" class="mt-6 space-y-4">
-          <div>
-            <label class="mb-1 block text-sm font-medium">Video file</label>
-            <input
-              id="video"
-              name="video"
-              type="file"
-              accept="video/*"
-              required
-              class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            />
+  <nav class="acadly-nav">
+    <a href="Homepage.html" class="acadly-nav-logo">
+      <img src="js/public 2.0/LOGODark.PNG" alt="Orion" onerror="this.style.display='none'" />
+      <span class="logo-text">Orion</span>
+    </a>
+    <div class="acadly-nav-center">
+      <a href="Homepage.html" class="acadly-nav-link">← Home</a>
+      <a href="videoplayer-live.html" class="acadly-nav-link">▶ Player</a>
+    </div>
+    <button id="themeToggle" class="acadly-theme-btn">
+      <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+    <button class="acadly-logout-btn" onclick="(function(){try{['acadly-access-token','acadly-refresh-token','acadly-user','acadly-authenticated','acadly-user-id'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}window.location.href='Login.html';})()">&#x2192; Logout</button>
+</nav>
+
+  <main class="acadly-page-sm" style="padding-top:40px;">
+    <header class="acadly-page-header" data-reveal>
+  <script src="js/auth-guard.js"></script>
+      <span class="acadly-eyebrow">Content Management</span>
+      <h1 class="acadly-heading">Upload Video</h1>
+      <p class="acadly-subheading">Upload lecture videos and metadata. Files are stored in GridFS and metadata in MongoDB.</p>
+    </header>
+
+    <div class="acadly-card" data-reveal>
+      <form id="videoUploadForm">
+
+        <!-- File upload -->
+        <div class="form-row">
+          <label class="acadly-label">Video File *</label>
+          <div class="upload-zone">
+            <div style="font-size:2rem;">🎬</div>
+            <input id="video" name="video" type="file" accept="video/*" required style="margin-top:10px;" />
+            <p>MP4, MOV, AVI, MKV — any format supported</p>
           </div>
-
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label class="mb-1 block text-sm font-medium">Title</label>
-              <input name="title" type="text" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium">Topic</label>
-              <input name="topic" type="text" placeholder="Arrays, Mechanics, OS..." class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div class="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label class="mb-1 block text-sm font-medium">Category</label>
-              <input name="category" type="text" value="General" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium">Subcategory</label>
-              <input name="subcategory" type="text" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium">XP Reward</label>
-              <input name="xpReward" type="number" min="0" value="25" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label class="mb-1 block text-sm font-medium">Duration (seconds)</label>
-              <input name="duration" type="number" min="0" value="0" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium">Tags (comma separated)</label>
-              <input name="tags" type="text" placeholder="dsa, beginner, unit-1" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div>
-            <label class="mb-1 block text-sm font-medium">Thumbnail URL (optional)</label>
-            <input name="thumbnail" type="url" placeholder="https://..." class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-          </div>
-
-          <div>
-            <label class="mb-1 block text-sm font-medium">Description</label>
-            <textarea name="description" rows="4" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm"></textarea>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <input id="isPublished" name="isPublished" type="checkbox" checked class="h-4 w-4 rounded border-slate-600 bg-slate-900" />
-            <label for="isPublished" class="text-sm text-slate-300">Publish immediately</label>
-          </div>
-
-          <div class="flex flex-wrap gap-3">
-            <button type="submit" class="rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-slate-950 hover:bg-cyan-400">
-              Upload Video
-            </button>
-            <a href="/videoplayer" class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800">
-              Open Video Player
-            </a>
-          </div>
-        </form>
-
-        <div id="status" class="mt-4 rounded-lg border border-slate-800 bg-slate-950 p-3 text-sm text-slate-300">
-          Waiting for upload…
         </div>
 
-        <section class="mt-6 rounded-xl border border-slate-800 bg-slate-950 p-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-cyan-200">Recent Uploads</h2>
-            <button id="refreshRecent" type="button" class="rounded-md border border-slate-700 px-3 py-1 text-xs text-slate-300 hover:bg-slate-900">Refresh</button>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="acadly-label">Title</label>
+            <input class="acadly-input" name="title" type="text" placeholder="Lecture title…" />
           </div>
-          <ul id="recentList" class="mt-3 space-y-2 text-sm text-slate-300">
-            <li class="text-slate-500">No uploads yet.</li>
-          </ul>
-        </section>
+          <div class="form-row">
+            <label class="acadly-label">Topic</label>
+            <input class="acadly-input" name="topic" type="text" placeholder="Arrays, Mechanics…" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-row">
+            <label class="acadly-label">Category</label>
+            <input class="acadly-input" name="category" type="text" value="General" />
+          </div>
+          <div class="form-row">
+            <label class="acadly-label">Subcategory</label>
+            <input class="acadly-input" name="subcategory" type="text" />
+          </div>
+          <div class="form-row">
+            <label class="acadly-label">XP Reward</label>
+            <input class="acadly-input" name="xpReward" type="number" min="0" value="25" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="acadly-label">Duration (seconds)</label>
+            <input class="acadly-input" name="duration" type="number" min="0" value="0" />
+          </div>
+          <div class="form-row">
+            <label class="acadly-label">Tags (comma separated)</label>
+            <input class="acadly-input" name="tags" type="text" placeholder="dsa, beginner, unit-1" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="acadly-label">Thumbnail URL (optional)</label>
+          <input class="acadly-input" name="thumbnail" type="url" placeholder="https://…" />
+        </div>
+        <div class="form-row">
+          <label class="acadly-label">Description</label>
+          <textarea class="acadly-input acadly-textarea" name="description" rows="3"></textarea>
+        </div>
+        <div class="check-row" style="margin-bottom:20px;">
+          <input id="isPublished" name="isPublished" type="checkbox" checked />
+          <label for="isPublished">Publish immediately</label>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="submit" class="acadly-btn acadly-btn-primary">⬆ Upload Video</button>
+          <a href="videoplayer-live.html" class="acadly-btn acadly-btn-outline">Open Player</a>
+        </div>
+      </form>
+
+      <div id="status" class="acadly-status">Waiting for upload…</div>
+    </div>
+
+    <!-- Recent uploads -->
+    <div class="acadly-card" style="margin-top:24px;" data-reveal>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h2 class="panel-title" style="margin-bottom:0;">🕓 Recent Uploads</h2>
+        <button id="refreshRecent" class="acadly-btn acadly-btn-outline" type="button" style="padding:6px 14px;font-size:12px;">Refresh</button>
       </div>
-    </main>
+      <ul id="recentList" style="list-style:none;padding:0;margin:0;"></ul>
+    </div>
+  </main>
 
-    <script>
-      const form = document.getElementById("videoUploadForm");
-      const statusBox = document.getElementById("status");
-      const recentList = document.getElementById("recentList");
-      const refreshRecentBtn = document.getElementById("refreshRecent");
+  <footer class="acadly-footer">
+    <p>© 2025 Orion · <a href="Homepage.html">Home</a></p>
+  </footer>
 
-      function setStatus(message, tone = "info") {
-        const tones = {
-          info: "border-slate-800 text-slate-300",
-          success: "border-emerald-700 text-emerald-300",
-          error: "border-red-700 text-red-300",
-        };
-        statusBox.className = `mt-4 rounded-lg bg-slate-950 p-3 text-sm ${tones[tone] || tones.info}`;
-        statusBox.textContent = message;
-      }
+  <script>
+    // Theme
+    const root = document.documentElement;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      root.classList.toggle('dark');
+      try { localStorage.setItem('acadly-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+      syncTheme();
+    });
+    function syncTheme() {
+      const dark = root.classList.contains('dark');
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+    }
+    syncTheme();
 
-      function readPublishedFlag() {
-        const checked = document.getElementById("isPublished").checked;
-        return checked ? "true" : "false";
-      }
+    document.querySelectorAll('[data-reveal]').forEach(el =>
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) el.classList.add('is-visible'); }, { threshold: 0.1 }).observe(el)
+    );
 
-      async function loadRecentUploads() {
-        try {
-          const response = await fetch("/api/videos/upload/recent");
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.error || "Could not load uploads");
+    const form              = document.getElementById('videoUploadForm');
+    const statusBox         = document.getElementById('status');
+    const recentList        = document.getElementById('recentList');
+    const refreshRecentBtn  = document.getElementById('refreshRecent');
 
-          if (!Array.isArray(data) || data.length === 0) {
-            recentList.innerHTML = '<li class="text-slate-500">No uploads yet.</li>';
-            return;
-          }
+    function setStatus(msg, tone = 'info') {
+      statusBox.className = 'Orion-status' + (tone === 'success' ? ' success' : tone === 'error' ? ' error' : '');
+      statusBox.textContent = msg;
+    }
 
-          recentList.innerHTML = data
-            .map((item) => {
-              const uploadedAt = item.uploadedAt ? new Date(item.uploadedAt).toLocaleString() : "Unknown time";
-              const visibility = item.isPublished ? "Published" : "Draft";
-              return `
-                <li class="rounded-lg border border-slate-800 bg-slate-900/60 p-3">
-                  <p class="font-medium text-slate-100">${item.title || "Untitled"}</p>
-                  <p class="text-xs text-slate-400">${item.category || "General"} • ${visibility} • ${uploadedAt}</p>
-                  <p class="mt-1 text-xs text-cyan-300">ID: ${item.id}</p>
-                </li>
-              `;
-            })
-            .join("");
-        } catch (error) {
-          recentList.innerHTML = `<li class="text-red-300">${error.message}</li>`;
-        }
-      }
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
-        const fileInput = document.getElementById("video");
-        if (!fileInput.files.length) {
-          setStatus("Please choose a video file first.", "error");
+    async function loadRecentUploads() {
+      try {
+        const res  = await fetch('/api/videos/upload/recent');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not load uploads');
+        if (!Array.isArray(data) || !data.length) {
+          recentList.innerHTML = '<li style="color:rgb(var(--muted));font-size:14px;padding:12px 0;">No uploads yet.</li>';
           return;
         }
+        recentList.innerHTML = data.map(item => `
+          <li class="recent-item">
+            <p class="title">${item.title || 'Untitled'}</p>
+            <p class="meta">${item.category || 'General'} · ${item.isPublished ? 'Published' : 'Draft'} · ${item.uploadedAt ? new Date(item.uploadedAt).toLocaleString() : 'Unknown'}</p>
+            <p class="vid-id">ID: ${item.id}</p>
+          </li>`).join('');
+      } catch (e) {
+        recentList.innerHTML = `<li style="color:rgb(var(--danger));font-size:14px;">${e.message}</li>`;
+      }
+    }
 
-        const formData = new FormData(form);
-        formData.set("isPublished", readPublishedFlag());
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const fileInput = document.getElementById('video');
+      if (!fileInput.files.length) { setStatus('Please choose a video file first.', 'error'); return; }
+      const fd = new FormData(form);
+      fd.set('isPublished', document.getElementById('isPublished').checked ? 'true' : 'false');
+      setStatus('Uploading video… this may take a while for large files.');
+      try {
+        const res    = await fetch('/api/videos/upload', { method: 'POST', body: fd });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(result.detail || result.error || 'Upload failed');
+        setStatus(`Upload complete: ${result.title} (ID: ${result.id})`, 'success');
+        form.reset();
+        document.getElementById('isPublished').checked = true;
+        loadRecentUploads();
+      } catch (e) { setStatus(`Upload failed: ${e.message}`, 'error'); }
+    });
 
-        setStatus("Uploading video… this may take a while for large files.");
-
-        try {
-          const response = await fetch("/api/videos/upload", {
-            method: "POST",
-            body: formData,
-          });
-
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            throw new Error(result.detail || result.error || "Upload failed");
-          }
-
-          setStatus(`Upload complete: ${result.title} (ID: ${result.id})`, "success");
-          form.reset();
-          document.getElementById("isPublished").checked = true;
-          loadRecentUploads();
-        } catch (error) {
-          setStatus(`Upload failed: ${error.message}`, "error");
-        }
-      });
-
-      refreshRecentBtn.addEventListener("click", loadRecentUploads);
-      loadRecentUploads();
-    </script>
-  </body>
+    refreshRecentBtn.addEventListener('click', loadRecentUploads);
+    loadRecentUploads();
+  </script>
+</body>
 </html>
+
+

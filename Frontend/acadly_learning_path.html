@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+?<!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="js/auth-guard.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AcadLy - Learning Path</title>
+  <title>Orion - Learning Path</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="js/auth.js"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -187,6 +188,7 @@
   <!-- VIEW A: MODULE GRID -->
   <main id="viewA" class="view-window view-a-active flex flex-col pt-16 px-8 md:px-20 z-10 overflow-auto">
     <header class="mb-10 max-w-6xl mx-auto w-full flex flex-wrap justify-between items-start md:items-center gap-4">
+  <script src="js/auth-guard.js"></script>
       <div>
         <h1 class="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-cyan-400 inline-block mb-3">Explore Modules</h1>
         <p class="text-slate-400 text-lg">Select a subject to begin your learning journey.</p>
@@ -297,10 +299,10 @@
       <div style="position:absolute;bottom:16px;left:16px;width:40px;height:40px;border-bottom:2px solid rgba(34,211,238,.5);border-left:2px solid rgba(34,211,238,.5);border-radius:0 0 0 4px"></div>
       <div style="position:absolute;bottom:16px;right:16px;width:40px;height:40px;border-bottom:2px solid rgba(147,51,234,.5);border-right:2px solid rgba(147,51,234,.5);border-radius:0 0 4px 0"></div>
       <div id="certInner" style="padding:48px 60px;text-align:center">
-        <!-- AcadLy badge -->
+        <!-- Orion badge -->
         <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(147,51,234,.12);border:1px solid rgba(147,51,234,.3);border-radius:999px;padding:6px 18px;margin-bottom:28px">
           <i class="fa-solid fa-graduation-cap" style="color:#c084fc;font-size:14px"></i>
-          <span style="font-size:13px;font-weight:600;color:#c084fc;letter-spacing:.08em">ACADLY LEARNING PLATFORM</span>
+          <span style="font-size:13px;font-weight:600;color:#c084fc;letter-spacing:.08em">Orion LEARNING PLATFORM</span>
         </div>
         <!-- Title -->
         <div style="font-size:13px;letter-spacing:.18em;color:#94a3b8;text-transform:uppercase;margin-bottom:12px">Certificate of Completion</div>
@@ -326,7 +328,7 @@
             <div id="certDate" style="color:#e2e8f0;font-size:14px;font-weight:600"></div>
           </div>
           <div style="text-align:center">
-            <div style="font-size:22px;font-style:italic;background:linear-gradient(135deg,#9333ea,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700">AcadLy</div>
+            <div style="font-size:22px;font-style:italic;background:linear-gradient(135deg,#9333ea,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700">Orion</div>
             <div style="height:1px;background:linear-gradient(90deg,rgba(147,51,234,.4),rgba(34,211,238,.4));margin:4px 0"></div>
             <div style="color:#64748b;font-size:10px;letter-spacing:.1em;text-transform:uppercase">Platform Director</div>
           </div>
@@ -875,10 +877,10 @@
 
   // ── Certificate ───────────────────────────────────────────
   function showCertificate() {
-    // Get student name from localStorage (acadly-user) or prompt
+    // Get student name from localStorage (Orion-user) or prompt
     let name = 'Student';
     try {
-      const u = localStorage.getItem('acadly-user');
+      const u = localStorage.getItem('Orion-user');
       if (u) {
         const parsed = JSON.parse(u);
         name = parsed.name || parsed.username || parsed.email || 'Student';
@@ -978,3 +980,6 @@
   </script>
 </body>
 </html>
+
+
+

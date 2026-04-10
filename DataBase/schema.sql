@@ -18,13 +18,17 @@ USE acadly_db;
 CREATE TABLE IF NOT EXISTS users (
   id               INT          AUTO_INCREMENT PRIMARY KEY,
   email            VARCHAR(255) UNIQUE NOT NULL,
-  password         VARCHAR(255) NOT NULL,
+  password_hash    VARCHAR(255) NULL,
+  password         VARCHAR(255) NOT NULL DEFAULT '',
   name             VARCHAR(100),
   role             ENUM('student','teacher','admin') NOT NULL DEFAULT 'student',
   avatar_url       VARCHAR(500),
   is_active        TINYINT(1)   NOT NULL DEFAULT 1,
   date_of_birth    DATE         NULL,
   education_level  VARCHAR(80)  NULL,
+  login_attempts   INT          NOT NULL DEFAULT 0,
+  locked_until     DATETIME     NULL,
+  last_ip_address  VARCHAR(64)  NULL,
   created_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_login       TIMESTAMP    NULL
 );
@@ -237,14 +241,14 @@ INSERT INTO user_progress (user_id, total_videos_watched, total_watch_time_minut
 SELECT id, 0, 0 FROM users WHERE email = 'admin@acadly.com'
 ON DUPLICATE KEY UPDATE user_id = user_id;
 
--- ------------------------------------------------------------
--- AUTH + SESSION SUPPORT (required by Backend/routes/auth.js)
--- ------------------------------------------------------------
-ALTER TABLE users
-  ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255) NULL AFTER password,
-  ADD COLUMN IF NOT EXISTS locked_until DATETIME NULL,
-  ADD COLUMN IF NOT EXISTS login_attempts INT NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS last_ip_address VARCHAR(64) NULL;
+-- (Auth columns are already included in CREATE TABLE users above)
+-- The ALTER TABLE block below is kept only for upgrading pre-existing installs.
+-- On a fresh install this section is skipped automatically.
+
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255) NULL AFTER password;
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until DATETIME NULL;
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS login_attempts INT NOT NULL DEFAULT 0;
+-- ALTER TABLE users ADD COLUMN IF NOT EXISTS last_ip_address VARCHAR(64) NULL;
 
 UPDATE users SET password_hash = COALESCE(password_hash, password);
 

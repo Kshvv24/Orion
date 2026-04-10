@@ -1,12 +1,21 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+?<!DOCTYPE html>
+<html lang="en">
 <head>
+  <script src="js/auth-guard.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AcadLy — Mind Map Studio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/auth.js"></script>
+  <title>Mind Map Studio — Orion</title>
+  <meta name="description" content="Interactive mind map studio for studying Data Structures, Organic Chemistry, and more on Orion." />
+  <script>
+    try {
+      const s = localStorage.getItem('acadly-theme') || localStorage.getItem('acadlyMindMapTheme');
+      const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (d) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="CSS/acadly-theme.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="js/auth.js"></script>
   <style>
     :root { --bg: 2 6 23; --panel: 15 23 42; --line: 124 58 237; }
     html:not(.dark) { --bg: 248 250 252; --panel: 255 255 255; --line: 14 116 144; }
@@ -57,7 +66,19 @@
     .line-layer path { stroke: rgba(var(--line), .55); stroke-width: 3; fill: none; stroke-linecap: round; }
   </style>
 </head>
-<body class="text-slate-100 dark overflow-hidden">
+<body class="text-slate-100 overflow-hidden">
+  <nav class="acadly-nav">
+    <a href="Homepage.html" class="acadly-nav-logo">
+      <img src="js/public 2.0/LOGODark.PNG" alt="Orion" onerror="this.style.display='none'" />
+      <span class="logo-text">Orion</span>
+    </a>
+    <div class="acadly-nav-center">
+      <a href="Homepage.html" class="acadly-nav-link">← Home</a>
+      <span class="acadly-nav-link" style="color:rgb(var(--text));font-weight:700;">Mind Map Studio</span>
+    </div>
+    <button id="themeBtn" class="acadly-theme-btn">Toggle Theme</button>
+    <button class="acadly-logout-btn" onclick="(function(){try{['acadly-access-token','acadly-refresh-token','acadly-user','acadly-authenticated','acadly-user-id'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}window.location.href='Login.html';})()">&#x2192; Logout</button>
+</nav>
   <div class="min-h-screen grid grid-cols-1 lg:grid-cols-[360px,1fr]">
     <aside class="glass border-r border-slate-700/40 p-5 space-y-4 overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -66,6 +87,7 @@
       </div>
 
       <header>
+  <script src="js/auth-guard.js"></script>
         <h1 class="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 text-transparent bg-clip-text">Mind Map Studio</h1>
         <p class="text-sm text-slate-400 mt-1">Pick a subject card to open an interactive mind map with progress, notes, and branch controls.</p>
       </header>
@@ -490,3 +512,5 @@
   </script>
 </body>
 </html>
+
+

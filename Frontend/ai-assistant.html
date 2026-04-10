@@ -1,9 +1,9 @@
-<!doctype html>
+?<!doctype html>
 <html lang="en" data-accent-theme="purple">
 <script>
   (function () {
     try {
-      const key = "acadly-ai-theme";
+      const key = "Orion-ai-theme";
       const saved = localStorage.getItem(key);
       const prefersDark =
         window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -18,8 +18,8 @@
   (function () {
     try {
       const authed =
-        localStorage.getItem("acadly-authenticated") === "true" ||
-        !!localStorage.getItem("acadly-user");
+        localStorage.getItem("Orion-authenticated") === "true" ||
+        !!localStorage.getItem("Orion-user");
 
       if (!authed) {
         const next = "ai-assistant.html"; // resolved from Login.html
@@ -32,10 +32,11 @@
 </script>
 
 <head>
+  <script src="js/auth-guard.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AcadLy AI Assistant</title>
-  <meta name="description" content="AcadLy AI Assistant - Educational neon glass chat UI" />
+  <title>Orion AI Assistant</title>
+  <meta name="description" content="Orion AI Assistant - Educational neon glass chat UI" />
 
   <!-- Tailwind (CDN) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -364,7 +365,7 @@
       aria-label="Sidebar">
       <div class="p-4">
         <div class="flex items-center justify-between">
-          <div class="text-sm font-bold text-slate-900 dark:text-white">AcadLy</div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white">Orion</div>
           <button id="btnCloseSidebarMobile" type="button"
             class="rounded-xl p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
             aria-label="Close sidebar">
@@ -442,6 +443,7 @@
     <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
       <header
         class="flex items-center justify-between gap-3 border-b border-slate-200/80 bg-white/70 px-6 py-4 backdrop-blur-md dark:border-white/5 dark:bg-slate-950/40">
+  <script src="js/auth-guard.js"></script>
         <div class="flex items-center gap-3">
           <!-- Mobile hamburger (in header) -->
           <button id="btnOpenSidebarMobile" type="button"
@@ -464,7 +466,7 @@
             <span class="hidden sm:inline">Learning Path</span>
           </a>
           <div class="min-w-0 hidden sm:block">
-            <div class="text-sm font-semibold text-slate-900 dark:text-white/95">AcadLy Assistant</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-white/95">Orion Assistant</div>
             <div class="text-xs text-slate-500 dark:text-slate-400">Learning mode, powered by AI</div>
           </div>
         </div>
@@ -600,7 +602,7 @@
                   <div class="flex-1 min-w-0">
                     <textarea id="chatInput"
                       class="no-scrollbar w-full resize-none bg-transparent px-2 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
-                      rows="1" placeholder="Ask AcadLy anything..."></textarea>
+                      rows="1" placeholder="Ask Orion anything..."></textarea>
                   </div>
 
                   <!-- Right Action Buttons -->
@@ -665,7 +667,7 @@
     const contextBadge = $("#contextBadge");
     const badgeText = $("#badgeText");
 
-    const THEME_KEY = "acadly-ai-theme";
+    const THEME_KEY = "Orion-ai-theme";
     const themeToggle = $("#themeToggle");
     const themeToggleSidebar = $("#themeToggleSidebar");
     const themeToggleSidebarMobile = $("#themeToggleSidebarMobile");
@@ -722,7 +724,7 @@
         textarea.placeholder = "Temporary Chat - History Paused";
       } else {
         badgeText.textContent = "Current Context: Advanced JavaScript (Module 3)";
-        textarea.placeholder = "Ask AcadLy anything...";
+        textarea.placeholder = "Ask Orion anything...";
       }
     }
 
@@ -995,7 +997,7 @@ function nextStep(value) {
                 <span class="typing-dot"></span>
                 <span class="typing-dot"></span>
               </div>
-              <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">AcadLy is typing…</div>
+              <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">Orion is typing…</div>
             </div>
           </div>
         `;
@@ -1153,3 +1155,6 @@ function nextStep(value) {
 </body>
 
 </html>
+
+
+

@@ -1,0 +1,391 @@
+/*
+ * orion-theme.css (formerly acadly-theme.css)
+ * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * Shared design system for all Orion frontend pages.
+ * Mirrors the tokens & utilities from Homepage.html.
+ * Usage: <link rel="stylesheet" href="CSS/acadly-theme.css">
+ * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ */
+
+/* â”€â”€ Google Font â”€â”€ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* â”€â”€ Design tokens â”€â”€ */
+:root {
+  --bg:     248 250 252;   /* slate-50   */
+  --panel:  255 255 255;
+  --text:   15  23  42;   /* slate-900  */
+  --muted:  71  85  105;  /* slate-600  */
+  --ring:   34  211 238;  /* cyan-400   */
+  --ring2:  168 85  247;  /* violet-500 */
+  --border: 226 232 240;  /* slate-200  */
+  --success:16  185 129;  /* emerald-500*/
+  --danger: 239 68  68;   /* red-500    */
+}
+
+html.dark {
+  --bg:     2   6   23;   /* slate-950  */
+  --panel:  7   16  35;
+  --text:   226 232 240;  /* slate-200  */
+  --muted:  148 163 184;  /* slate-400  */
+  --border: 30  41  59;   /* slate-800  */
+}
+
+/* â”€â”€ Base reset â”€â”€ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: rgb(var(--bg));
+  color: rgb(var(--text));
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+/* â”€â”€ Sticky nav header â”€â”€ */
+.acadly-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+  height: 60px;
+  background: rgba(var(--bg), 0.82);
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  border-bottom: 1px solid rgba(var(--border), 0.8);
+  transition: background 300ms;
+}
+
+.acadly-nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 800;
+  color: rgb(var(--text));
+  letter-spacing: -0.02em;
+}
+
+.acadly-nav-logo img { height: 36px; width: auto; object-fit: contain; }
+
+.acadly-nav-logo .logo-text {
+  background: linear-gradient(90deg, rgb(var(--ring)), rgb(var(--ring2)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.acadly-nav-center {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.acadly-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--muted));
+  text-decoration: none;
+  transition: color 180ms, background 180ms;
+}
+
+.acadly-nav-link:hover {
+  color: rgb(var(--text));
+  background: rgba(var(--ring), 0.09);
+}
+
+.acadly-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--border), 0.9);
+  background: transparent;
+  color: rgb(var(--muted));
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 180ms, background 180ms, border-color 180ms;
+}
+
+.acadly-theme-btn:hover {
+  color: rgb(var(--text));
+  background: rgba(var(--ring), 0.07);
+  border-color: rgba(var(--ring), 0.4);
+}
+
+.acadly-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--danger), 0.35);
+  background: transparent;
+  color: rgb(var(--danger));
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 180ms, background 180ms, border-color 180ms;
+}
+
+.acadly-logout-btn:hover {
+  background: rgba(var(--danger), 0.09);
+  border-color: rgba(var(--danger), 0.6);
+}
+
+/* â”€â”€ Page wrapper â”€â”€ */
+.acadly-page {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.acadly-page-sm {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* â”€â”€ Page header â”€â”€ */
+.acadly-page-header { margin-bottom: 32px; }
+
+.acadly-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--ring));
+  margin-bottom: 8px;
+}
+
+.acadly-heading {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  background: linear-gradient(120deg,
+    rgb(var(--text)) 30%,
+    rgb(var(--ring)) 70%,
+    rgb(var(--ring2)) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0 0 12px;
+}
+
+.acadly-subheading {
+  font-size: 1rem;
+  color: rgb(var(--muted));
+  max-width: 56ch;
+  margin: 0;
+}
+
+/* â”€â”€ Cards â”€â”€ */
+.acadly-card {
+  background: rgba(var(--panel), 0.85);
+  border: 1px solid rgba(var(--border), 1);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.06);
+  transition: box-shadow 280ms, border-color 280ms;
+  position: relative;
+  overflow: hidden;
+}
+
+.acadly-card:hover {
+  box-shadow: 0 12px 48px rgba(0,0,0,.12);
+  border-color: rgba(var(--ring), 0.35);
+}
+
+html.dark .acadly-card {
+  background: rgba(var(--panel), 0.6);
+  box-shadow: 0 8px 32px rgba(0,0,0,.3);
+}
+
+/* â”€â”€ Form elements â”€â”€ */
+.acadly-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--muted));
+  margin-bottom: 6px;
+}
+
+.acadly-input,
+.acadly-textarea,
+.acadly-select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--border), 1);
+  background: rgba(var(--bg), 0.6);
+  color: rgb(var(--text));
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.acadly-input:focus,
+.acadly-textarea:focus,
+.acadly-select:focus {
+  border-color: rgba(var(--ring), 0.7);
+  box-shadow: 0 0 0 3px rgba(var(--ring), 0.12);
+}
+
+.acadly-textarea { resize: vertical; min-height: 120px; }
+
+/* â”€â”€ Buttons â”€â”€ */
+.acadly-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 12px;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 180ms, transform 180ms, box-shadow 180ms;
+}
+
+.acadly-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.acadly-btn:active { transform: translateY(0); }
+
+.acadly-btn-primary {
+  background: linear-gradient(135deg, rgb(var(--ring)), rgb(var(--ring2)));
+  color: #0f172a;
+  box-shadow: 0 4px 18px rgba(var(--ring), 0.28);
+}
+
+.acadly-btn-outline {
+  background: transparent;
+  border: 1px solid rgba(var(--border), 1);
+  color: rgb(var(--muted));
+}
+
+.acadly-btn-outline:hover {
+  border-color: rgba(var(--ring), 0.5);
+  color: rgb(var(--text));
+  background: rgba(var(--ring), 0.06);
+}
+
+/* â”€â”€ Status banner â”€â”€ */
+.acadly-status {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid rgba(var(--border), 1);
+  background: rgba(var(--panel), 0.6);
+  color: rgb(var(--muted));
+  margin-top: 16px;
+}
+
+.acadly-status.success {
+  border-color: rgba(var(--success), 0.4);
+  background: rgba(var(--success), 0.08);
+  color: rgb(var(--success));
+}
+
+.acadly-status.error {
+  border-color: rgba(var(--danger), 0.4);
+  background: rgba(var(--danger), 0.08);
+  color: rgb(var(--danger));
+}
+
+/* â”€â”€ Tag/chip â”€â”€ */
+.acadly-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(var(--ring), 0.1);
+  color: rgb(var(--ring));
+  border: 1px solid rgba(var(--ring), 0.2);
+}
+
+/* â”€â”€ Divider â”€â”€ */
+.acadly-divider {
+  border: none;
+  border-top: 1px solid rgba(var(--border), 1);
+  margin: 28px 0;
+}
+
+/* â”€â”€ Footer â”€â”€ */
+.acadly-footer {
+  margin-top: auto;
+  border-top: 1px solid rgba(var(--border), 0.7);
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: rgb(var(--muted));
+}
+
+.acadly-footer a {
+  color: rgb(var(--ring));
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.acadly-footer a:hover { text-decoration: underline; }
+
+/* â”€â”€ Neon utilities â”€â”€ */
+.neon-glow {
+  text-shadow:
+    0 0 12px rgba(var(--ring), 0.28),
+    0 0 26px rgba(var(--ring), 0.16);
+}
+
+.gradient-text {
+  background: linear-gradient(120deg, rgb(var(--ring)), rgb(var(--ring2)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* â”€â”€ Scroll reveal â”€â”€ */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 600ms cubic-bezier(0.2,0.8,0.2,1),
+              transform 600ms cubic-bezier(0.2,0.8,0.2,1);
+}
+[data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+
+/* â”€â”€ Scrollbar (dark) â”€â”€ */
+html.dark::-webkit-scrollbar { width: 8px; }
+html.dark::-webkit-scrollbar-track { background: rgb(var(--bg)); }
+html.dark::-webkit-scrollbar-thumb { background: rgba(var(--border),1); border-radius: 8px; }
+
+/* â”€â”€ Responsive â”€â”€ */
+@media (max-width: 640px) {
+  .acadly-nav { padding: 0 16px; }
+  .acadly-page, .acadly-page-sm { padding: 24px 16px 60px; }
+  .acadly-card { padding: 20px; }
+}
+

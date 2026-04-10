@@ -1,101 +1,148 @@
-<!doctype html>
+?<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Acadly 3D Upload</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-  </head>
-  <body class="min-h-screen bg-slate-950 text-slate-100">
-    <main class="mx-auto max-w-3xl px-4 py-10">
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-xl">
-        <h1 class="text-2xl font-semibold text-cyan-300">3D Model Upload Hub</h1>
-        <p class="mt-2 text-sm text-slate-300">
-          Upload .glb/.gltf/.obj/.stl/.fbx files. File will be saved in
-          <code class="rounded bg-slate-800 px-1">Frontend/3d-models</code> and metadata in MongoDB.
-        </p>
+<head>
+  <script src="js/auth-guard.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Model Upload — Orion</title>
+  <meta name="description" content="Upload 3D models for interactive science and engineering learning on Orion." />
+  <script>
+    try {
+      const s = localStorage.getItem('acadly-theme');
+      const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (d) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="CSS/acadly-theme.css" />
+  <style>
+    .upload-zone { border: 2px dashed rgba(var(--ring), 0.4); border-radius: 16px; padding: 36px 20px; text-align: center; background: rgba(var(--ring), 0.04); transition: all 200ms; }
+    .upload-zone:hover { border-color: rgba(var(--ring), 0.75); background: rgba(var(--ring), 0.08); }
+    .upload-zone p { margin: 8px 0 0; font-size: 13px; color: rgb(var(--muted)); }
+    .format-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; justify-content: center; }
+    .format-chip { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(var(--ring2),0.12); color: rgb(var(--ring2)); border: 1px solid rgba(var(--ring2),0.25); }
+    .form-row { margin-bottom: 16px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 520px) { .form-grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
 
-        <form id="modelUploadForm" class="mt-6 space-y-4">
-          <div>
-            <label class="mb-1 block text-sm font-medium">3D model file</label>
-            <input id="model" name="model" type="file" accept=".glb,.gltf,.obj,.stl,.fbx" required class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
-          </div>
+  <nav class="acadly-nav">
+    <a href="Homepage.html" class="acadly-nav-logo">
+      <img src="js/public 2.0/LOGODark.PNG" alt="Orion" onerror="this.style.display='none'" />
+      <span class="logo-text">Orion</span>
+    </a>
+    <div class="acadly-nav-center">
+      <a href="Homepage.html" class="acadly-nav-link">← Home</a>
+      <a href="3d-lab.html" class="acadly-nav-link">🧊 3D Lab</a>
+    </div>
+    <button id="themeToggle" class="acadly-theme-btn">
+      <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+    <button class="acadly-logout-btn" onclick="(function(){try{['acadly-access-token','acadly-refresh-token','acadly-user','acadly-authenticated','acadly-user-id'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}window.location.href='Login.html';})()">&#x2192; Logout</button>
+</nav>
 
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label class="mb-1 block text-sm font-medium">Title</label>
-              <input name="title" type="text" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" placeholder="Human Heart Model" />
+  <main class="acadly-page-sm" style="padding-top:40px;">
+    <header class="acadly-page-header" data-reveal>
+  <script src="js/auth-guard.js"></script>
+      <span class="acadly-eyebrow">3D Learning Lab</span>
+      <h1 class="acadly-heading">Upload 3D Model</h1>
+      <p class="acadly-subheading">Upload interactive 3D models for science, engineering, and anatomy learning.</p>
+    </header>
+
+    <div class="acadly-card" data-reveal>
+      <form id="modelUploadForm">
+
+        <!-- File drop zone -->
+        <div class="form-row">
+          <label class="acadly-label">3D Model File *</label>
+          <div class="upload-zone">
+            <div style="font-size:2.5rem;">🧊</div>
+            <input id="model" name="model" type="file" accept=".glb,.gltf,.obj,.stl,.fbx" required style="margin-top:12px;" />
+            <p>Drop your 3D model file here or click to browse</p>
+            <div class="format-chips">
+              <span class="format-chip">.glb</span>
+              <span class="format-chip">.gltf</span>
+              <span class="format-chip">.obj</span>
+              <span class="format-chip">.stl</span>
+              <span class="format-chip">.fbx</span>
             </div>
-            <div>
-              <label class="mb-1 block text-sm font-medium">Tags (comma separated)</label>
-              <input name="tags" type="text" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" placeholder="biology, anatomy, organ" />
-            </div>
           </div>
-
-          <div>
-            <label class="mb-1 block text-sm font-medium">Description</label>
-            <textarea name="description" rows="4" class="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" placeholder="Explain what this 3D model demonstrates..."></textarea>
-          </div>
-
-          <div class="flex flex-wrap gap-3">
-            <button type="submit" class="rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-slate-950 hover:bg-cyan-400">
-              Upload 3D Model
-            </button>
-            <a href="/3d-lab" class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800">
-              Open 3D Lab
-            </a>
-          </div>
-        </form>
-
-        <div id="status" class="mt-4 rounded-lg border border-slate-800 bg-slate-950 p-3 text-sm text-slate-300">
-          Waiting for upload…
         </div>
-      </div>
-    </main>
 
-    <script>
-      const form = document.getElementById("modelUploadForm");
-      const statusBox = document.getElementById("status");
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="acadly-label">Title</label>
+            <input class="acadly-input" name="title" type="text" placeholder="e.g. Human Heart Model" />
+          </div>
+          <div class="form-row">
+            <label class="acadly-label">Tags (comma separated)</label>
+            <input class="acadly-input" name="tags" type="text" placeholder="biology, anatomy, organ" />
+          </div>
+        </div>
 
-      function setStatus(message, tone = "info") {
-        const tones = {
-          info: "border-slate-800 text-slate-300",
-          success: "border-emerald-700 text-emerald-300",
-          error: "border-red-700 text-red-300",
-        };
-        statusBox.className = `mt-4 rounded-lg bg-slate-950 p-3 text-sm ${tones[tone] || tones.info}`;
-        statusBox.textContent = message;
-      }
+        <div class="form-row">
+          <label class="acadly-label">Description</label>
+          <textarea class="acadly-input acadly-textarea" name="description" rows="4" placeholder="What does this 3D model demonstrate?"></textarea>
+        </div>
 
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="submit" class="acadly-btn acadly-btn-primary">⬆ Upload 3D Model</button>
+          <a href="3d-lab.html" class="acadly-btn acadly-btn-outline">Open 3D Lab</a>
+        </div>
+      </form>
 
-        const fileInput = document.getElementById("model");
-        if (!fileInput.files.length) {
-          setStatus("Please choose a 3D model file first.", "error");
-          return;
-        }
+      <div id="status" class="acadly-status">Waiting for upload…</div>
+    </div>
+  </main>
 
-        const formData = new FormData(form);
-        setStatus("Uploading model… please wait.");
+  <footer class="acadly-footer">
+    <p>© 2025 Orion · <a href="Homepage.html">Home</a> · <a href="3d-lab.html">3D Lab</a></p>
+  </footer>
 
-        try {
-          const response = await fetch("/api/models/upload", {
-            method: "POST",
-            body: formData,
-          });
+  <script>
+    // Theme
+    const root = document.documentElement;
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      root.classList.toggle('dark');
+      try { localStorage.setItem('acadly-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+      syncTheme();
+    });
+    function syncTheme() {
+      const dark = root.classList.contains('dark');
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+    }
+    syncTheme();
 
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            throw new Error(result.detail || result.error || "Upload failed");
-          }
+    document.querySelectorAll('[data-reveal]').forEach(el =>
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) el.classList.add('is-visible'); }, { threshold: 0.1 }).observe(el)
+    );
 
-          setStatus(`Upload complete. Model ID: ${result.id}`, "success");
-          form.reset();
-        } catch (error) {
-          setStatus(`Upload failed: ${error.message}`, "error");
-        }
-      });
-    </script>
-  </body>
+    const form      = document.getElementById('modelUploadForm');
+    const statusBox = document.getElementById('status');
+
+    function setStatus(msg, tone = 'info') {
+      statusBox.className = 'Orion-status' + (tone === 'success' ? ' success' : tone === 'error' ? ' error' : '');
+      statusBox.textContent = msg;
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const fileInput = document.getElementById('model');
+      if (!fileInput.files.length) { setStatus('Please choose a 3D model file first.', 'error'); return; }
+      const formData = new FormData(form);
+      setStatus('Uploading model… please wait.');
+      try {
+        const res    = await fetch('/api/models/upload', { method: 'POST', body: formData });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(result.detail || result.error || 'Upload failed');
+        setStatus(`Upload complete. Model ID: ${result.id}`, 'success');
+        form.reset();
+      } catch (e) { setStatus(`Upload failed: ${e.message}`, 'error'); }
+    });
+  </script>
+</body>
 </html>
+
+

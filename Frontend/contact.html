@@ -1,106 +1,177 @@
-<!doctype html>
-<html lang="en" class="scroll-smooth">
-
+?<!doctype html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact Acadly</title>
-  <meta name="description" content="Get in touch with Acadly support, partnerships, and academic guidance." />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Contact Us — Orion</title>
+  <meta name="description" content="Get in touch with the Orion team for support, partnerships, and academic guidance." />
+  <script>
+    try {
+      const s = localStorage.getItem('acadly-theme');
+      const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (d) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="CSS/acadly-theme.css" />
   <style>
-    body {
-      background: linear-gradient(140deg, #f8fafc, #eef2ff 40%, #ecfeff);
-      min-height: 100vh;
-    }
-
-    .glass {
-      background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-    }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: start; }
+    @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; } }
+    .info-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-bottom: 1px solid rgba(var(--border),1); }
+    .info-row:last-child { border-bottom: none; }
+    .info-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+    .info-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--muted)); }
+    .info-value { font-size: 15px; font-weight: 600; color: rgb(var(--text)); margin-top: 2px; }
+    .info-value a { color: rgb(var(--ring)); text-decoration: none; }
+    .info-value a:hover { text-decoration: underline; }
+    .form-row { margin-bottom: 18px; }
+    .success-msg { display: none; padding: 14px 18px; border-radius: 12px; background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3); color: rgb(16,185,129); font-size: 14px; font-weight: 600; margin-top: 16px; }
+    .success-msg.show { display: block; }
+    select option { background: rgb(var(--bg)); color: rgb(var(--text)); }
   </style>
 </head>
+<body>
 
-<body class="text-slate-800 antialiased">
-  <header class="max-w-6xl mx-auto px-6 pt-10 pb-4">
-    <a href="Homepage.html" class="inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 hover:text-cyan-900">
-      <span aria-hidden="true">←</span>
-      Back to homepage
+  <!-- ── Navigation ── -->
+  <nav class="acadly-nav">
+    <a href="Homepage.html" class="acadly-nav-logo">
+      <img src="js/public 2.0/LOGODark.PNG" alt="Orion Logo" onerror="this.style.display='none'" />
+      <span class="logo-text">Orion</span>
     </a>
-  </header>
+    <div class="acadly-nav-center">
+      <a href="Homepage.html" class="acadly-nav-link">← Home</a>
+    </div>
+    <button id="themeToggle" class="acadly-theme-btn" aria-label="Toggle theme">
+      <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+    <button class="acadly-logout-btn" onclick="(function(){try{['acadly-access-token','acadly-refresh-token','acadly-user','acadly-authenticated','acadly-user-id'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}window.location.href='Login.html';})()">&#x2192; Logout</button>
+</nav>
 
-  <main class="max-w-6xl mx-auto px-6 pb-16">
-    <section class="grid lg:grid-cols-2 gap-8 items-start">
-      <div class="glass rounded-2xl p-8 shadow-lg">
-        <p class="text-xs uppercase tracking-[0.2em] text-cyan-700 font-bold">Contact</p>
-        <h1 class="text-3xl sm:text-4xl font-extrabold mt-3 text-slate-900">We'd love to hear from you</h1>
-        <p class="mt-4 text-slate-600 leading-relaxed">
-          Whether you're a student, educator, or institution, the Acadly team is here to help with platform access,
-          onboarding, and learning support.
-        </p>
+  <!-- ── Page Content ── -->
+  <main class="acadly-page">
 
-        <div class="mt-8 space-y-5">
+    <header class="acadly-page-header" data-reveal>
+      <span class="acadly-eyebrow">Contact</span>
+      <h1 class="acadly-heading">We'd love to hear from you</h1>
+      <p class="acadly-subheading">Whether you're a student, educator, or institution — the Orion team is here to help.</p>
+    </header>
+
+    <div class="contact-grid">
+
+      <!-- Info panel -->
+      <div class="acadly-card" data-reveal>
+        <div class="info-row">
+          <span class="info-icon">✉️</span>
           <div>
-            <p class="font-semibold text-slate-900">Email</p>
-            <a href="mailto:support@acadly.com" class="text-cyan-700 hover:underline">support@acadly.com</a>
+            <div class="info-label">Email</div>
+            <div class="info-value"><a href="mailto:support@Orion.com">support@Orion.com</a></div>
           </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">📞</span>
           <div>
-            <p class="font-semibold text-slate-900">Phone</p>
-            <a href="tel:+18005551234" class="text-cyan-700 hover:underline">+1 (800) 555-1234</a>
+            <div class="info-label">Phone</div>
+            <div class="info-value"><a href="tel:+18005551234">+1 (800) 555-1234</a></div>
           </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">🕘</span>
           <div>
-            <p class="font-semibold text-slate-900">Office Hours</p>
-            <p class="text-slate-600">Monday - Friday, 9:00 AM to 6:00 PM (UTC)</p>
+            <div class="info-label">Office Hours</div>
+            <div class="info-value">Mon – Fri, 9:00 AM – 6:00 PM (UTC)</div>
           </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">🏢</span>
           <div>
-            <p class="font-semibold text-slate-900">Head Office</p>
-            <p class="text-slate-600">Acadly Learning Labs, 410 Education Plaza, Austin, TX 78701</p>
+            <div class="info-label">Head Office</div>
+            <div class="info-value">Orion Learning Labs<br>410 Education Plaza, Austin, TX 78701</div>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">💬</span>
+          <div>
+            <div class="info-label">Social</div>
+            <div class="info-value" style="display:flex;gap:12px;flex-wrap:wrap;">
+              <a href="#">Twitter/X</a> <a href="#">LinkedIn</a> <a href="#">Discord</a>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="glass rounded-2xl p-8 shadow-lg">
-        <h2 class="text-2xl font-bold text-slate-900">Send a message</h2>
-        <p class="text-slate-600 mt-2">Fill out the form and we will respond within 1 business day.</p>
+      <!-- Form panel -->
+      <div class="acadly-card" data-reveal>
+        <h2 style="margin:0 0 4px;font-size:1.25rem;font-weight:700;color:rgb(var(--text));">Send a message</h2>
+        <p style="font-size:14px;color:rgb(var(--muted));margin:0 0 24px;">We'll respond within 1 business day.</p>
 
-        <form class="mt-6 space-y-5" action="#" method="post">
-          <div>
-            <label for="name" class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
-            <input id="name" name="name" type="text" required placeholder="Jane Doe"
-              class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" />
+        <form id="contactForm">
+          <div class="form-row">
+            <label class="acadly-label" for="name">Full Name</label>
+            <input class="acadly-input" id="name" name="name" type="text" required placeholder="Jane Doe" />
           </div>
-
-          <div>
-            <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-            <input id="email" name="email" type="email" required placeholder="jane@example.com"
-              class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" />
+          <div class="form-row">
+            <label class="acadly-label" for="email">Email Address</label>
+            <input class="acadly-input" id="email" name="email" type="email" required placeholder="jane@example.com" />
           </div>
-
-          <div>
-            <label for="topic" class="block text-sm font-medium text-slate-700 mb-1">Topic</label>
-            <select id="topic" name="topic"
-              class="w-full rounded-xl border border-slate-300 px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
+          <div class="form-row">
+            <label class="acadly-label" for="topic">Topic</label>
+            <select class="acadly-select acadly-input" id="topic" name="topic">
               <option value="general">General Inquiry</option>
               <option value="support">Technical Support</option>
               <option value="partnership">Partnerships</option>
               <option value="feedback">Feedback</option>
             </select>
           </div>
-
-          <div>
-            <label for="message" class="block text-sm font-medium text-slate-700 mb-1">Message</label>
-            <textarea id="message" name="message" rows="5" required placeholder="How can we help you today?"
-              class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"></textarea>
+          <div class="form-row">
+            <label class="acadly-label" for="message">Message</label>
+            <textarea class="acadly-input acadly-textarea" id="message" name="message" rows="5" required placeholder="How can we help you today?"></textarea>
           </div>
-
-          <button type="submit"
-            class="w-full rounded-xl bg-slate-900 text-white font-semibold px-4 py-3 hover:bg-slate-800 transition-colors">
-            Send Message
+          <button type="submit" class="acadly-btn acadly-btn-primary" style="width:100%;justify-content:center;">
+            Send Message →
           </button>
+          <div id="successMsg" class="success-msg">✅ Message sent! We'll be in touch shortly.</div>
         </form>
       </div>
-    </section>
-  </main>
-</body>
 
+    </div>
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="acadly-footer">
+    <p>© 2025 Orion · <a href="Homepage.html">Home</a> · <a href="mailto:support@Orion.com">support@Orion.com</a></p>
+  </footer>
+
+  <script>
+    // Theme toggle
+    const root = document.documentElement;
+    const btn  = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const lbl  = document.getElementById('themeLabel');
+    function syncTheme() {
+      const dark = root.classList.contains('dark');
+      icon.textContent = dark ? '☀️' : '🌙';
+      lbl.textContent  = dark ? 'Light' : 'Dark';
+    }
+    btn.addEventListener('click', () => {
+      root.classList.toggle('dark');
+      try { localStorage.setItem('acadly-theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+      syncTheme();
+    });
+    syncTheme();
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+
+    // Form
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('successMsg').classList.add('show');
+      e.target.reset();
+    });
+  </script>
+</body>
 </html>
+
+

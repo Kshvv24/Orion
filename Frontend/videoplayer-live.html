@@ -1,9 +1,10 @@
-<!doctype html>
+?<!doctype html>
 <html lang="en">
   <head>
+  <script src="js/auth-guard.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AcadLy — AI Learning Video Hub (Live)</title>
+    <title>Orion — AI Learning Video Hub (Live)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/video-metadata.js"></script>
     <script src="js/sync-manager.js"></script>
@@ -74,7 +75,7 @@
         font-weight: bold;
       }
     </style>
-  </head>
+</head>
   <body class="min-h-screen font-sans text-slate-100">
     <main class="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-4 py-6 lg:flex-row lg:py-10">
       <!-- MAIN PLAYER SECTION -->
@@ -85,6 +86,7 @@
         </div>
 
         <header class="mb-4 flex items-center justify-between gap-4">
+  <script src="js/auth-guard.js"></script>
           <div>
             <p class="text-xs uppercase tracking-[0.18em] text-cyan-300/80">AI Learning · Playlist</p>
             <h1 id="videoTitle" class="mt-1 text-lg font-semibold tracking-tight text-slate-50 sm:text-xl">Loading video…</h1>
@@ -491,3 +493,7 @@
     </script>
   </body>
 </html>
+
+
+
+

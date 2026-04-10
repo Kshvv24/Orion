@@ -1,15 +1,16 @@
-<!doctype html>
+?<!doctype html>
 <html lang="en" class="dark">
 
 <head>
+  <script src="js/auth-guard.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AcadLy Flashcard Upload</title>
-  <meta name="description" content="Upload, build, and study decks with AcadLy Flashcard Upload." />
+  <title>Orion Flashcard Upload</title>
+  <meta name="description" content="Upload, build, and study decks with Orion Flashcard Upload." />
 
   <script>
     (function () {
-      const saved = localStorage.getItem("acadly-flashcards-theme");
+      const saved = localStorage.getItem("Orion-flashcards-theme");
       const dark = saved ? saved === "dark" : true;
       document.documentElement.classList.toggle("dark", dark);
     })();
@@ -87,9 +88,10 @@
 <body class="font-sans text-slate-100 dark:text-slate-100">
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <header class="glass rounded-3xl p-5 shadow-2xl">
+  <script src="js/auth-guard.js"></script>
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p class="text-xs uppercase tracking-[0.22em] text-brand-500">AcadLy Toolkit</p>
+          <p class="text-xs uppercase tracking-[0.22em] text-brand-500">Orion Toolkit</p>
           <h1 class="mt-2 text-2xl font-bold text-white dark:text-white sm:text-3xl">Flashcard Upload</h1>
           <p class="mt-2 text-sm text-slate-300 dark:text-slate-300">Create decks, revise with spaced repetition, run quizzes,
             and track progress in one page.</p>
@@ -228,17 +230,17 @@
     const STORAGE_KEY = "acadly_flashcards_state_v1";
     const DEFAULT_FLASHCARDS = [
       // Advanced Physics (13)
-      { front: "Physics: State the covariant form of Maxwell's equations.", back: "∂μFμν = μ0Jν and ∂[αFβγ] = 0 (or ∂μ*Fμν = 0)." },
-      { front: "Physics: What is the physical meaning of the Lagrangian L = T − V?", back: "It encodes dynamics via stationary action; Euler–Lagrange equations from δS = 0 produce equations of motion." },
-      { front: "Physics: Write the time-independent Schrödinger equation.", back: "Ĥψ = Eψ." },
-      { front: "Physics: What is the uncertainty relation between position and momentum?", back: "ΔxΔp ≥ ħ/2." },
-      { front: "Physics: Define commutator of operators A and B.", back: "[A, B] = AB − BA." },
-      { front: "Physics: What does gauge invariance imply in electromagnetism?", back: "Potentials can transform as Aμ → Aμ + ∂μχ without changing measurable fields." },
-      { front: "Physics: Give the relativistic energy-momentum relation.", back: "E² = (pc)² + (mc²)²." },
+      { front: "Physics: State the covariant form of Maxwell's equations.", back: "?�F�? = �0J? and ?[aF�?] = 0 (or ?�*F�? = 0)." },
+      { front: "Physics: What is the physical meaning of the Lagrangian L = T - V?", back: "It encodes dynamics via stationary action; Euler�Lagrange equations from dS = 0 produce equations of motion." },
+      { front: "Physics: Write the time-independent Schr�dinger equation.", back: "H? = E?." },
+      { front: "Physics: What is the uncertainty relation between position and momentum?", back: "?x?p = h/2." },
+      { front: "Physics: Define commutator of operators A and B.", back: "[A, B] = AB - BA." },
+      { front: "Physics: What does gauge invariance imply in electromagnetism?", back: "Potentials can transform as A� ? A� + ?�? without changing measurable fields." },
+      { front: "Physics: Give the relativistic energy-momentum relation.", back: "E� = (pc)� + (mc�)�." },
       { front: "Physics: What is Noether's theorem (core statement)?", back: "Every continuous symmetry of the action corresponds to a conserved quantity." },
-      { front: "Physics: Define partition function Z in statistical mechanics.", back: "Z = Σi e^(−βEi), generating thermodynamic observables." },
+      { front: "Physics: Define partition function Z in statistical mechanics.", back: "Z = Si e^(-�Ei), generating thermodynamic observables." },
       { front: "Physics: What condition defines adiabatic quantum evolution?", back: "Hamiltonian changes slowly enough that a system stays in its instantaneous eigenstate (up to phase)." },
-      { front: "Physics: What is the de Broglie wavelength?", back: "λ = h/p." },
+      { front: "Physics: What is the de Broglie wavelength?", back: "? = h/p." },
       { front: "Physics: Distinguish fermions and bosons by spin statistics.", back: "Fermions have half-integer spin and antisymmetric wavefunctions; bosons have integer spin and symmetric wavefunctions." },
       { front: "Physics: What is the role of Green's functions?", back: "They are impulse responses used to solve linear differential equations with sources." },
 
@@ -258,21 +260,21 @@
       { front: "CS: What is zero-copy I/O?", back: "Data transfer without extra user/kernel buffer copies, improving throughput and CPU efficiency." },
 
       // Advanced Chemistry (12)
-      { front: "Chemistry: State the Nernst equation.", back: "E = E° − (RT/nF) ln Q." },
-      { front: "Chemistry: What is Gibbs free energy criterion for spontaneity?", back: "ΔG < 0 at constant T and P indicates a spontaneous process." },
-      { front: "Chemistry: Define chemical potential μ.", back: "Partial molar Gibbs energy: μi = (∂G/∂ni)T,P,nj." },
-      { front: "Chemistry: What does Le Châtelier's principle predict?", back: "A system at equilibrium shifts to oppose applied concentration, pressure, or temperature changes." },
+      { front: "Chemistry: State the Nernst equation.", back: "E = E� - (RT/nF) ln Q." },
+      { front: "Chemistry: What is Gibbs free energy criterion for spontaneity?", back: "?G < 0 at constant T and P indicates a spontaneous process." },
+      { front: "Chemistry: Define chemical potential �.", back: "Partial molar Gibbs energy: �i = (?G/?ni)T,P,nj." },
+      { front: "Chemistry: What does Le Ch�telier's principle predict?", back: "A system at equilibrium shifts to oppose applied concentration, pressure, or temperature changes." },
       { front: "Chemistry: What is HOMO-LUMO gap significance?", back: "It approximates excitation energy and influences molecular reactivity and optical properties." },
-      { front: "Chemistry: Define rate law for reaction aA + bB → products.", back: "Rate = k[A]^m[B]^n where m and n are experimentally determined orders." },
-      { front: "Chemistry: What does pKa represent?", back: "−log10(Ka), measuring acid strength; lower pKa means stronger acid." },
+      { front: "Chemistry: Define rate law for reaction aA + bB ? products.", back: "Rate = k[A]^m[B]^n where m and n are experimentally determined orders." },
+      { front: "Chemistry: What does pKa represent?", back: "-log10(Ka), measuring acid strength; lower pKa means stronger acid." },
       { front: "Chemistry: Explain entropy at molecular level.", back: "It quantifies multiplicity/dispersion of microstates; higher when energy and matter are more distributed." },
-      { front: "Chemistry: What is Beer-Lambert law?", back: "A = εlc, relating absorbance to concentration and path length." },
+      { front: "Chemistry: What is Beer-Lambert law?", back: "A = elc, relating absorbance to concentration and path length." },
       { front: "Chemistry: Define coordination number in complexes.", back: "Number of ligand donor atoms directly bonded to a central metal ion." },
       { front: "Chemistry: What is catalytic turnover frequency (TOF)?", back: "Moles of product formed per mole of catalyst per unit time." },
       { front: "Chemistry: Distinguish kinetic vs thermodynamic control.", back: "Kinetic control favors lower activation barrier products; thermodynamic favors most stable products." },
 
       // Advanced Biology (12)
-      { front: "Biology: What is central dogma?", back: "Genetic information flows DNA → RNA → Protein (with notable exceptions like reverse transcription)." },
+      { front: "Biology: What is central dogma?", back: "Genetic information flows DNA ? RNA ? Protein (with notable exceptions like reverse transcription)." },
       { front: "Biology: Define allosteric regulation.", back: "Effector binding at non-active sites changes enzyme conformation and activity." },
       { front: "Biology: What is Hardy-Weinberg equilibrium condition?", back: "In large random-mating populations with no mutation, migration, selection, or drift, allele frequencies remain constant." },
       { front: "Biology: Role of ATP synthase in mitochondria?", back: "Uses proton motive force across inner membrane to synthesize ATP from ADP + Pi." },
@@ -473,7 +475,7 @@
       const blob = new Blob([payload], { type: "application/json" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `${(state.deckName || "acadly-deck").replace(/\s+/g, "-").toLowerCase()}.json`;
+      link.download = `${(state.deckName || "Orion-deck").replace(/\s+/g, "-").toLowerCase()}.json`;
       link.click();
       URL.revokeObjectURL(link.href);
     }
@@ -541,7 +543,7 @@
       els.themeToggle.addEventListener("click", () => {
         document.documentElement.classList.toggle("dark");
         const dark = document.documentElement.classList.contains("dark");
-        localStorage.setItem("acadly-flashcards-theme", dark ? "dark" : "light");
+        localStorage.setItem("Orion-flashcards-theme", dark ? "dark" : "light");
       });
     }
 
@@ -552,3 +554,7 @@
 </body>
 
 </html>
+
+
+
+
