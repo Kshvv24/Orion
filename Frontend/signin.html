@@ -72,7 +72,7 @@
           </p>
         </header>
 
-        <form class="mt-6 space-y-4" onsubmit="event.preventDefault();">
+        <form class="mt-6 space-y-4" id="signupForm">
           <div class="grid gap-4 sm:grid-cols-2">
             <label class="block">
               <span class="text-sm text-slate-700 dark:text-slate-200">First name</span>
@@ -162,6 +162,7 @@
     </section>
   </main>
 
+  <script src="js/auth.js"></script>
   <script>
     function syncThemeToggle() {
       const isDark = document.documentElement.classList.contains("dark");
@@ -203,31 +204,72 @@
       iconId: "signupEyeIcon",
     });
 
-    // Sign up form handling (UI gate)
-    document.querySelector("form")?.addEventListener("submit", (e) => {
+    // Sign up form — calls real /api/auth/register endpoint
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const params = new URLSearchParams(window.location.search);
-      const nextUrl = params.get("next") || "dashboard_v2.html";
+      const params  = new URLSearchParams(window.location.search);
+      const nextUrl = params.get('next') || 'dashboard_v2.html';
 
-      const form = e.target;
-      const emailInput = form.querySelector('input[type="email"]');
-      const email = (emailInput?.value || "").trim();
+      const form          = e.target;
+      const submitBtn     = form.querySelector('button[type="submit"]');
+      const emailInput    = form.querySelector('input[type="email"]');
+      const passInput     = document.getElementById('signupPassword');
+      const firstInput    = form.querySelector('input[autocomplete="given-name"]');
+      const lastInput     = form.querySelector('input[autocomplete="family-name"]');
 
-      const firstNameInput = form.querySelector('input[autocomplete="given-name"]');
-      const lastNameInput = form.querySelector('input[autocomplete="family-name"]');
-      const first = (firstNameInput?.value || "").trim();
-      const last = (lastNameInput?.value || "").trim();
+      const email    = (emailInput?.value  || '').trim();
+      const password = (passInput?.value   || '');
+      const first    = (firstInput?.value  || '').trim();
+      const last     = (lastInput?.value   || '').trim();
+      const name     = [first, last].filter(Boolean).join(' ') || email.split('@')[0];
 
-      const name = [first, last].filter(Boolean).join(" ") || (email ? email.split("@")[0] : "Student");
+      // Basic client-side check
+      if (!email || !password || !name) {
+        alert('Please fill in all fields.');
+        return;
+      }
 
-      localStorage.setItem(
-        "acadly-user",
-        JSON.stringify({ name, email })
-      );
-      localStorage.setItem("acadly-authenticated", "true");
+      submitBtn.disabled    = true;
+      submitBtn.textContent = 'Creating account...';
 
-      window.location.href = nextUrl;
+      try {
+        const response = await fetch('/api/auth/register', {
+          method : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body   : JSON.stringify({ email, password, name, role: 'student' }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data?.error || 'Registration failed');
+        }
+
+        // Account created — now auto-login
+        const loginRes = await fetch('/api/auth/login', {
+          method : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body   : JSON.stringify({ email, password }),
+        });
+        const loginData = await loginRes.json();
+        if (loginRes.ok && window.AcadlyAuth) {
+          window.AcadlyAuth.setSession(loginData);
+        } else {
+          // Fallback: just store basic info
+          localStorage.setItem('acadly-user', JSON.stringify({ name, email }));
+          localStorage.setItem('acadly-authenticated', 'true');
+        }
+
+        alert('Account created! Welcome to Acadly, ' + name + '!');
+        window.location.href = nextUrl;
+
+      } catch (error) {
+        alert(error.message || 'Registration failed. Please try again.');
+      } finally {
+        submitBtn.disabled    = false;
+        submitBtn.textContent = 'Create account';
+      }
     });
 
     syncThemeToggle();

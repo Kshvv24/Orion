@@ -9,11 +9,18 @@ const https = require("https");
 const cors = require("cors");
 const helmet = require("helmet");
 const compression = require("compression");
+const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
+
+// TLS configuration (optional — set in .env to enable HTTPS)
+const tlsKeyPath = process.env.TLS_KEY_PATH || "";
+const tlsCertPath = process.env.TLS_CERT_PATH || "";
+const tlsCaPath = process.env.TLS_CA_PATH || "";
+const shouldForceHttps = IS_PRODUCTION && process.env.FORCE_HTTPS === "true";
 
 const allowedOrigins = (process.env.CORS_ORIGINS || "")
   .split(",")
@@ -27,15 +34,18 @@ if (process.env.TRUST_PROXY === "true") {
 
 app.use(
   helmet({
-    hsts: isProduction
+    hsts: IS_PRODUCTION
       ? {
           maxAge: 31536000,
           includeSubDomains: true,
           preload: true,
         }
       : false,
+    contentSecurityPolicy: false, // Disable CSP so CDN scripts (Tailwind, FontAwesome) load
   })
 );
+
+app.use(compression());
 
 app.use(
   cors({
@@ -70,7 +80,7 @@ if (shouldForceHttps) {
   });
 }
 
-// Absolute path to Frontend folder (moved from Frontend 2.0)
+// Absolute path to Frontend folder
 const FRONTEND_PATH = path.join(__dirname, "../Frontend");
 
 // Serve static files
@@ -137,9 +147,13 @@ try {
 }
 
 // Video playlist routes (with hierarchical categories and upload)
-const videoRoutes = require("./routes/videos");
-app.use("/api/videos", videoRoutes);
-console.log("✅ Video routes mounted at /api/videos");
+try {
+  const videoRoutes = require("./routes/videos");
+  app.use("/api/videos", videoRoutes);
+  console.log("✅ Video routes mounted at /api/videos");
+} catch (err) {
+  console.warn("⚠️  Video routes not found:", err.message);
+}
 
 // PDF library routes (MongoDB metadata + /Frontend/pdfs files)
 try {
@@ -149,7 +163,6 @@ try {
 } catch (err) {
   console.warn("⚠️  PDF library routes not found:", err.message);
 }
-
 
 // 3D model hub routes (MongoDB metadata + Frontend/3d-models files)
 try {
@@ -177,7 +190,6 @@ try {
 } catch (err) {
   console.warn("⚠️  Dashboard routes not found:", err.message);
 }
-
 
 // Roadmap routes (JWT-protected learning path progress + activity)
 try {
@@ -239,12 +251,6 @@ app.get("/upload", (req, res) => {
 app.get("/video-upload", (req, res) => {
   res.sendFile(path.join(FRONTEND_PATH, "video-upload.html"));
 });
-
-// PDF library page
-app.get("/library", (req, res) => {
-  res.sendFile(path.join(FRONTEND_PATH, "library.html"));
-});
-
 
 // 3D lab page
 app.get("/3d-lab", (req, res) => {

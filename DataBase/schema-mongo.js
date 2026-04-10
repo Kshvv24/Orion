@@ -199,7 +199,6 @@ const videoMetadataSchema = new mongoose.Schema(
 videoMetadataSchema.index({ title: "text", description: "text", tags: 1 });
 videoMetadataSchema.index({ category: 1 });
 videoMetadataSchema.index({ isPublished: 1, isActive: 1 });
-videoMetadataSchema.index({ file_id: 1 });
 
 const VideoMetadata = mongoose.model("VideoMetadata", videoMetadataSchema);
 
@@ -322,24 +321,7 @@ const PdfDocument = mongoose.model("PdfDocument", pdfDocumentSchema);
  */
 async function initializeCollections() {
   try {
-    // Create collections and indexes
-    await VideoMetadata.collection.createIndex({ file_id: 1 });
-    await VideoMetadata.collection.createIndex({
-      title: "text",
-      description: "text",
-    });
-    await VideoFeedback.collection.createIndex({
-      video_id: 1,
-      user_id: 1,
-    });
-    await PdfDocument.collection.createIndex({
-      title: "text",
-      description: "text",
-    });
-    await PdfDocument.collection.createIndex({
-      uploadedAt: -1,
-    });
-
+    // Mongoose handles index creation automatically based on schema definitions
     console.log("✅ MongoDB collections initialized");
     return true;
   } catch (error) {
