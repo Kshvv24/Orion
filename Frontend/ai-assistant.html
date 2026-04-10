@@ -1,4 +1,4 @@
-?<!doctype html>
+<!doctype html>
 <html lang="en" data-accent-theme="purple">
 <script>
   (function () {
@@ -13,23 +13,7 @@
     } catch { }
   })();
 </script>
-<script>
-  // Access gate: only allow after login/sign-up
-  (function () {
-    try {
-      const authed =
-        localStorage.getItem("Orion-authenticated") === "true" ||
-        !!localStorage.getItem("Orion-user");
-
-      if (!authed) {
-        const next = "ai-assistant.html"; // resolved from Login.html
-        window.location.replace(
-          "Login.html?next=" + encodeURIComponent(next)
-        );
-      }
-    } catch { }
-  })();
-</script>
+<!-- auth handled by js/auth-guard.js -->
 
 <head>
   <script src="js/auth-guard.js"></script>
